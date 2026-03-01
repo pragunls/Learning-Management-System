@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "title": "Introduction to Programming",
+    "description": "Learn the basics of programming with Python.",
+    "instructor": "Dr. John Smith"
+  },
+  {
+    "id": 2,
+    "title": "Web Development",
+    "description": "Build modern web applications using React and Node.js.",
+    "instructor": "Prof. Jane Doe"
+  },
+  {
+    "id": 3,
+    "title": "Data Science Fundamentals",
+    "description": "Explore data analysis and visualization techniques.",
+    "instructor": "Dr. Emily Brown"
+  }
+]

@@ -1,0 +1,70 @@
+import React from 'react';
+import './Dashboard.css';
+
+const upcomingEvents = [
+  { date: 'Sep 20', title: 'Marketing 101 Quiz' },
+  { date: 'Sep 22', title: 'Web Development Project Due' },
+  { date: 'Sep 25', title: 'Biology Lab Report' },
+];
+
+const Dashboard = () => {
+  return (
+    <div className="dashboard-main">
+      <header className="dashboard-header">
+        <div className="logo">LMS</div>
+        <nav className="dashboard-nav">
+          <a href="/dashboard" style={{textDecoration:'none'}} className="active">DASHBOARD</a>
+          <a href="/courses" style={{textDecoration:'none'}}>COURSES</a>
+          <a href="/settings" style={{textDecoration:'none'}}>COURSES</a>
+          <a href="/profile" style={{textDecoration:'none'}}>PROFILE</a>
+          <button className="logout-btn">LOG OUT</button>
+        </nav>
+      </header>
+      <div className="dashboard-content">
+        <aside className="sidebar">
+          <ul>
+            <li className="sidebar-active">Dashboard</li>
+            <li>My Courses</li>
+            <li>Grades</li>
+            <li>Assignments</li>
+            <li>Notifications</li>
+          </ul>
+        </aside>
+        <section className="main-section">
+          <h2>Welcome, User!</h2>
+          <p>Here's a quick overview of your progress.</p>
+          <div className="stats-row">
+            <div className="stats-card">
+              <div className="stats-title">Total Courses</div>
+              <div className="stats-value">8</div>
+              <div className="stats-desc">You are currently enrolled in 8 courses.</div>
+            </div>
+            <div className="stats-card">
+              <div className="stats-title">Assignments Due</div>
+              <div className="stats-value">3</div>
+              <div className="stats-desc">3 assignments are due this week.</div>
+            </div>
+            <div className="stats-card">
+              <div className="stats-title">Average Grade</div>
+              <div className="stats-value">92%</div>
+              <div className="stats-desc">Your current average grade across all courses.</div>
+            </div>
+          </div>
+          <div className="events-card">
+            <div className="events-title">Upcoming Events</div>
+            <ul className="events-list">
+              {upcomingEvents.map((event, idx) => (
+                <li key={idx}>
+                  <span className="event-date">{event.date}</span> - <span className="event-title">{event.title}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      </div>
+      <footer className="dashboard-footer"></footer>
+    </div>
+  );
+};
+
+export default Dashboard;
