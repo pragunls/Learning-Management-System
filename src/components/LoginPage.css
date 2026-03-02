@@ -227,7 +227,7 @@ body {
 .form-group label {
   display: block;
   margin-bottom: 0.5rem;
-  color: #333;
+  color: #e9ecef;
   font-weight: 500;
   font-size: 0.9rem;
 }
@@ -262,7 +262,7 @@ body {
   align-items: center;
   cursor: pointer;
   font-size: 0.9rem;
-  color: #666;
+  color: #e9ecef;
 }
 
 .remember-checkbox input[type="checkbox"] {
