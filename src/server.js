@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import dotenv from "dotenv";
 dotenv.config({path: '/.env'});
+import express from "express";
 
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_KEY;
@@ -10,6 +11,8 @@ if (!supabaseUrl || !supabaseKey) {
 }
 
 export const supabase = createClient(supabaseUrl, supabaseKey);
+const app = express();
+app.use(express.json());
 
 // RBAC helper function
 export function hasPermission(userRole, action) {
@@ -33,6 +36,12 @@ export function hasPermission(userRole, action) {
 
 export const api = {
   // USERS
+  getUsers: async() => {
+    const {data, error} = await supabase.from("users").select("*")
+    if (error) throw error;
+    return data;
+  },
+
   getUserById: async (user_id) => {
     const { data, error } = await supabase.from("users").select("*").eq("user_id", user_id).single();
     if (error) throw error;
@@ -156,4 +165,25 @@ export const api = {
     return data;
   },
 };
+
+// Test route to check API status
+app.get("/api/test", (req, res) => {
+  res.json({ status: "API is working!" });
+});
+
+// Example: expose getUsers API endpoint
+app.get("/api/users", async (req, res) => {
+  try {
+    const users = await api.getUsers();
+    res.json(users);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Start server
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
 
