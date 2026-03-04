@@ -1,34 +1,78 @@
 import React, { useState, useEffect } from 'react';
+import { NavLink } from 'react-router-dom';
 import './Courses.css';
 
 const Courses = () => {
-  const [courses, setCourses] = useState([]);
-  const [newCourse, setNewCourse] = useState({ title: '', description: '', instructor: '' });
+  const [courses, setCourses] = useState([
+    {
+      id: 1,
+      title: "Introduction to Computer Science",
+      description: "Learn the fundamentals of computer science, including algorithms, data structures, and programming concepts.",
+      instructor: "Jane Doe"
+    },
+    {
+      id: 2,
+      title: "Web Development Basics",
+      description: "A beginner-friendly course covering HTML, CSS, and JavaScript for building interactive websites.",
+      instructor: "John Smith"
+    }
+  ]);
+
+  const [newCourse, setNewCourse] = useState({
+    title: '',
+    description: '',
+    instructor: '',
+    youtubeLinks: ['']
+  });
   const [editingCourse, setEditingCourse] = useState(null);
   const [error, setError] = useState('');
 
-  // Fetch courses from backend API
   useEffect(() => {
     fetch('/api/courses')
-      .then((response) => response.json())
+      .then((response) => {
+        if (!response.ok) throw new Error('Failed to load courses');
+        return response.json();
+      })
       .then((data) => setCourses(data))
-      .catch((err) => setError('Failed to load courses'));
+      .catch((err) => setError(err.message));
   }, []);
 
-  // Handle input change for adding/editing course
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    if (editingCourse) {
-      setEditingCourse({ ...editingCourse, [name]: value });
-    } else {
-      setNewCourse({ ...newCourse, [name]: value });
-    }
+    const currentCourse = editingCourse || newCourse;
+    const setter = editingCourse ? setEditingCourse : setNewCourse;
+
+    setter({ ...currentCourse, [name]: value });
   };
 
-  // Add or update course
+  const handleLinkChange = (index, e) => {
+    const currentCourse = editingCourse || newCourse;
+    const setter = editingCourse ? setEditingCourse : setNewCourse;
+
+    const updatedLinks = [...currentCourse.youtubeLinks];
+    updatedLinks[index] = e.target.value;
+    setter({ ...currentCourse, youtubeLinks: updatedLinks });
+  };
+
+  const handleAddLink = () => {
+    const currentCourse = editingCourse || newCourse;
+    const setter = editingCourse ? setEditingCourse : setNewCourse;
+    setter({ ...currentCourse, youtubeLinks: [...currentCourse.youtubeLinks, ''] });
+  };
+
+  const handleRemoveLink = (index) => {
+    const currentCourse = editingCourse || newCourse;
+    const setter = editingCourse ? setEditingCourse : setNewCourse;
+
+    const updatedLinks = currentCourse.youtubeLinks.filter((_, i) => i !== index);
+    setter({ ...currentCourse, youtubeLinks: updatedLinks });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!newCourse.title || !newCourse.description || !newCourse.instructor) {
+    const courseToSave = editingCourse ? editingCourse : newCourse;
+
+    if (!courseToSave.title || !courseToSave.description || !courseToSave.instructor) {
       setError('All fields are required');
       return;
     }
@@ -36,81 +80,85 @@ const Courses = () => {
     try {
       let response;
       if (editingCourse) {
-        // Update existing course
         response = await fetch(`/api/courses/${editingCourse.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(editingCourse),
+          body: JSON.stringify(courseToSave),
         });
+
+        if (!response.ok) throw new Error('Failed to update course');
+
+        const updatedCourse = await response.json();
+        setCourses(courses.map(course =>
+          course.id === updatedCourse.id ? updatedCourse : course
+        ));
       } else {
-        // Add new course
         response = await fetch('/api/courses', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(newCourse),
+          body: JSON.stringify(courseToSave),
         });
-      }
 
-      if (!response.ok) throw new Error('Failed to save course');
-      const updatedCourses = await response.json();
-      setCourses(updatedCourses);
-      setNewCourse({ title: '', description: '', instructor: '' });
+        if (!response.ok) throw new Error('Failed to add course');
+        const newCourseData = await response.json();
+        setCourses([...courses, newCourseData]);
+      }
+      setNewCourse({ title: '', description: '', instructor: '', youtubeLinks: [''] });
       setEditingCourse(null);
       setError('');
     } catch (err) {
-      setError('Failed to save course');
+      setError(`Failed to save course: ${err.message}`);
     }
   };
 
-  // Delete course
   const handleDelete = async (id) => {
     try {
       const response = await fetch(`/api/courses/${id}`, {
         method: 'DELETE',
       });
       if (!response.ok) throw new Error('Failed to delete course');
-      const updatedCourses = await response.json();
-      setCourses(updatedCourses);
+
+      setCourses(courses.filter(course => course.id !== id));
       setError('');
     } catch (err) {
       setError('Failed to delete course');
     }
   };
 
-  // Start editing a course
   const handleEdit = (course) => {
     setEditingCourse(course);
-    setNewCourse({ title: course.title, description: course.description, instructor: course.instructor });
+    setNewCourse({ ...course, youtubeLinks: course.youtubeLinks || [''] });
     setError('');
   };
 
-  // Cancel editing
   const cancelEdit = () => {
     setEditingCourse(null);
-    setNewCourse({ title: '', description: '', instructor: '' });
+    setNewCourse({ title: '', description: '', instructor: '', youtubeLinks: [''] });
     setError('');
   };
+
+  const currentCourseState = editingCourse || newCourse;
 
   return (
     <div className="courses-main">
       <header className="dashboard-header">
         <div className="logo">LMS</div>
         <nav className="dashboard-nav">
-          <a href="/dashboard" style={{ textDecoration: 'none' }}>DASHBOARD</a>
-          <a href="/courses" className="active">COURSES</a>
-          <button className="settings-btn">&#9881;</button>
-          <a href="/profile" style={{ textDecoration: 'none' }}>PROFILE</a>
+          <NavLink to="/dashboard" style={{ textDecoration: 'none' }}>DASHBOARD</NavLink>
+          <NavLink to="/courses" className={({isActive}) => isActive ? "active" : ""}>COURSES</NavLink>
+          <NavLink to="/settings" style={{textDecoration:'none'}}>SETTINGS</NavLink>
+          <NavLink to="/profile" style={{ textDecoration: 'none' }}>PROFILE</NavLink>
           <button className="logout-btn">LOG OUT</button>
         </nav>
       </header>
       <div className="courses-content">
         <aside className="sidebar">
           <ul>
-            <li>Dashboard</li>
-            <li className="sidebar-active">My Courses</li>
-            <li>Grades</li>
-            <li>Assignments</li>
-            <li>Notifications</li>
+            <li className="sidebar-li"><NavLink to="/dashboard" className={({isActive}) => isActive ? "sidebar-active" : ""}>Dashboard</NavLink></li>
+            <li className="sidebar-li"><NavLink to="/courses" className={({isActive}) => isActive ? "sidebar-active" : ""}>My Courses</NavLink></li>
+            <li className="sidebar-li"><NavLink to="/grades" className={({isActive}) => isActive ? "sidebar-active" : ""}>Grades</NavLink></li>
+            <li className="sidebar-li"><NavLink to="/assignments" className={({isActive}) => isActive ? "sidebar-active" : ""}>Assignments</NavLink></li>
+            <li className="sidebar-li"><NavLink to="/notifications" className={({isActive}) => isActive ? "sidebar-active" : ""}>Notifications</NavLink></li>
           </ul>
         </aside>
         <section className="main-section">
@@ -121,23 +169,47 @@ const Courses = () => {
               type="text"
               name="title"
               placeholder="Course Title"
-              value={editingCourse ? editingCourse.title : newCourse.title}
+              value={currentCourseState.title}
               onChange={handleInputChange}
             />
             <input
               type="text"
               name="description"
               placeholder="Course Description"
-              value={editingCourse ? editingCourse.description : newCourse.description}
+              value={currentCourseState.description}
               onChange={handleInputChange}
             />
             <input
               type="text"
               name="instructor"
               placeholder="Instructor"
-              value={editingCourse ? editingCourse.instructor : newCourse.instructor}
+              value={currentCourseState.instructor}
               onChange={handleInputChange}
             />
+            <div className="youtube-links-section">
+              <br></br>
+              <label style={{ color: 'white', fontWeight: 'bold', fontSize: '1.5rem', paddingBottom: '1rem' }}>YouTube Links:</label>
+              {currentCourseState.youtubeLinks.map((link, index) => (
+                <div key={index} className="link-input-container">
+                  <input
+                    type="url"
+                    className="youtube-link-input"
+                    placeholder={`YouTube Link ${index + 1}`}
+                    value={link}
+                    onChange={(e) => handleLinkChange(index, e)}
+                  />
+                  {/* The condition has been changed here */}
+                  {currentCourseState.youtubeLinks.length > 1 && (
+                    <button type="button" className="remove-link-btn" onClick={() => handleRemoveLink(index)}>
+                      &minus;
+                    </button>
+                  )}
+                </div>
+              ))}
+              <button type="button" className="add-link-btn" onClick={handleAddLink}>
+                &#43;
+              </button>
+            </div>
             <div className="form-buttons">
               <button onClick={handleSubmit}>{editingCourse ? 'Update Course' : 'Add Course'}</button>
               {editingCourse && <button onClick={cancelEdit}>Cancel</button>}

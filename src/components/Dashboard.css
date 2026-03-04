@@ -68,7 +68,7 @@
   list-style: none;
   padding: 0;
 }
-.sidebar li {
+.sidebar ul li a {
   padding: 0.8rem 1rem;
   margin-bottom: 0.5rem;
   border-radius: 6px;
@@ -77,6 +77,11 @@
   transition: background 0.2s, color 0.2s;
 }
 .sidebar-active {
+  background: #2be2c2;
+  color: #222 !important;
+  font-weight: bold;
+}
+.sidebar-active a {
   background: #2be2c2;
   color: #222 !important;
   font-weight: bold;

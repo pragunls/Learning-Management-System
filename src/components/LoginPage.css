@@ -31,8 +31,13 @@ body {
   justify-content: space-between;
   align-items: center;
   padding: 1rem 2rem;
-  background: #282834;
-  border-bottom: 1px solid #222;
+  background: #fff;
+  border-bottom: 1px solid #fff;
+}
+
+.logo-image {
+  background-image: url('/public/images/seer_logo.png');
+  width: 150px;
 }
 
 .logo h1 {
@@ -118,7 +123,7 @@ body {
   align-items: flex-start;
   min-height: calc(100vh - 80px);
   padding: 3rem 1rem;
-  background-image: url('/public/books.jpg');
+  background-image: url('/public/images/books.png');
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center;
@@ -312,8 +317,8 @@ body {
 .login-btn {
   width: 100%;
   padding: 0.875rem;
-  background-color: #4db6ac;
-  color: black;
+  background-color: #1d3667;
+  color: #fff;
   border: none;
   border-radius: 4px;
   font-size: 1rem;

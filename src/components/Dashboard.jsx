@@ -14,8 +14,7 @@ const Dashboard = () => {
         <div className="logo">LMS</div>
         <nav className="dashboard-nav">
           <a href="/dashboard" style={{textDecoration:'none'}} className="active">DASHBOARD</a>
-          <a href="/courses" style={{textDecoration:'none'}}>COURSES</a>
-          <a href="/settings" style={{textDecoration:'none'}}>COURSES</a>
+          <a href="/settings" style={{textDecoration:'none'}}>SETTINGS</a>
           <a href="/profile" style={{textDecoration:'none'}}>PROFILE</a>
           <button className="logout-btn">LOG OUT</button>
         </nav>
@@ -23,17 +22,17 @@ const Dashboard = () => {
       <div className="dashboard-content">
         <aside className="sidebar">
           <ul>
-            <li className="sidebar-active">Dashboard</li>
-            <li>My Courses</li>
-            <li>Grades</li>
-            <li>Assignments</li>
-            <li>Notifications</li>
+            <li className="sidebar-active"><a href="/dashboard" style={{textDecoration:'none'}}>Dashboard</a></li>
+            <li><a href="/courses" style={{textDecoration:'none'}}>My Courses</a></li>
+            <li><a href="/grades" style={{textDecoration:'none'}}>Grades</a></li>
+            <li><a href="/assignments" style={{textDecoration:'none'}}>Assignments</a></li>
+            <li><a href="/notifications" style={{textDecoration:'none'}}>Notifications</a></li>
           </ul>
         </aside>
         <section className="main-section">
           <h2>Welcome, User!</h2>
           <p>Here's a quick overview of your progress.</p>
-          <div className="stats-row">
+          <div className="stats-row">x
             <div className="stats-card">
               <div className="stats-title">Total Courses</div>
               <div className="stats-value">8</div>

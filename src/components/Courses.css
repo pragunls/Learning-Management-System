@@ -1,21 +1,28 @@
+/* --- General Page & Container Styles --- */
 .courses-main {
   background-color: #111;
   min-height: 100vh;
   color: #eaeaea;
   font-family: 'Segoe UI', Arial, sans-serif;
+  padding: 2rem;
 }
 
 .courses-content {
   display: flex;
-  padding: 2rem 1rem;
+  gap: 2rem;
 }
 
+.main-section {
+  flex: 1;
+}
+
+/* --- Form Styles --- */
 .course-form {
   background: #181818;
   border-radius: 10px;
   padding: 1.5rem;
   margin-bottom: 2rem;
-  border: 4px solid #fff;
+  border: 2px solid #282834;
 }
 
 .course-form input {
@@ -37,6 +44,7 @@
 .form-buttons {
   display: flex;
   gap: 1rem;
+  justify-content: flex-end;
 }
 
 .form-buttons button {
@@ -54,56 +62,130 @@
   background: #26c1a3;
 }
 
+/* --- New YouTube Links Section Styles --- */
+.youtube-links-section {
+  margin-bottom: 1rem;
+}
+
+.youtube-links-section label {
+  color: #bdbdbd;
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.link-input-container {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.youtube-link-input {
+  flex-grow: 1;
+  padding: 0.8rem;
+  border: 1px solid #333;
+  border-radius: 6px;
+  background-color: #222;
+  color: #eaeaea;
+}
+
+.add-link-btn,
+.remove-link-btn {
+  /* Keep common styles */
+  background: #2be2c2;
+  color: #222;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-size: 1.2rem; /* Slightly smaller font for the symbol */
+  line-height: 1;
+
+  /* New styles for smaller square shape */
+  width: 44px;   /* Set a fixed width */
+  height: 42px;  /* Set a fixed height */
+  padding: 0;    /* Remove padding to make it truly square based on width/height */
+  display: flex; /* Use flexbox to center the minus sign */
+  justify-content: center;
+  align-items: center;
+}
+
+.add-link-btn:hover {
+  background: #26c1a3;
+}
+
+.remove-link-btn {
+  background: #ff5959;
+  color: #fff;
+}
+
+.remove-link-btn:hover {
+  background: #e04e4e;
+}
+
+/* --- Core Styles for the Square Placards --- */
 .courses-list {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 1.5rem;
+  margin-top: 2rem;
 }
 
 .course-card {
-  background: #181818;
-  border-radius: 10px;
+  background-color: #181818;
+  border: 3px solid #777;
+  border-radius: 12px;
   padding: 1.5rem;
-  border: 4px solid #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(119, 119, 119, 0.4);
+}
+
+.course-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 15px rgba(200, 200, 200, 1), 0 4px 15px rgba(0, 0, 0, 0.2);
 }
 
 .course-card h3 {
+  font-size: 1.5rem;
   margin: 0 0 0.5rem;
-  font-size: 1.3rem;
   color: #2be2c2;
 }
 
 .course-card p {
+  color: #bbb;
+  font-size: 1rem;
   margin: 0.5rem 0;
-  color: #bdbdbd;
+  line-height: 1.4;
 }
 
 .course-actions {
   display: flex;
-  gap: 1rem;
+  gap: 10px;
   margin-top: 1rem;
 }
 
 .course-actions button {
-  background: #2be2c2;
-  color: #222;
-  border: none;
   padding: 0.5rem 1rem;
+  border: none;
   border-radius: 6px;
   cursor: pointer;
-  font-weight: bold;
-  transition: background 0.2s;
+  font-weight: 600;
+  transition: background-color 0.2s;
 }
 
-.course-actions button:nth-child(2) {
-  background: #ff5959;
+.course-actions button:first-child {
+  background-color: #2be2c2;
+  color: #111;
 }
 
-.course-actions button:nth-child(2):hover {
-  background: #e04e4e;
-}
-
-.course-actions button:hover {
-  background: #26c1a3;
+.course-actions button:last-child {
+  background-color: #ff5959;
+  color: #fff;
 }
 
 .error-message {
@@ -111,7 +193,7 @@
   margin-bottom: 1rem;
 }
 
-/* Reuse styles from Dashboard.css for consistency */
+/* --- Shared Styles (Header, Sidebar, etc.) --- */
 .dashboard-header {
   display: flex;
   align-items: center;
@@ -179,23 +261,26 @@
   padding: 0;
 }
 
-.sidebar li {
+.sidebar ul li a {
   padding: 0.8rem 1rem;
   margin-bottom: 0.5rem;
   border-radius: 6px;
   color: #eaeaea;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s;
+  text-decoration: none;
+  display: block;
+}
+
+.sidebar ul li a:hover {
+  background-color: #333;
 }
 
 .sidebar-active {
   background: #2be2c2;
-  color: #222 !important;
   font-weight: bold;
 }
 
-.main-section {
-  flex: 1;
+.sidebar-active a {
+  color: #222 !important;
 }
 
 .main-section h2 {
