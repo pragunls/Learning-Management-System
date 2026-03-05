@@ -192,10 +192,11 @@ const Courses = () => {
               <label style={{ color: 'white', fontWeight: 'bold', fontSize: '1.5rem', paddingBottom: '1rem' }}>YouTube Links:</label>
               {currentCourseState.youtubeLinks.map((link, index) => (
                 <div key={index} className="link-input-container">
+                  <div class="index-container"><label class="link-index">{index + 1}.</label></div>
                   <input
                     type="url"
                     className="youtube-link-input"
-                    placeholder={`YouTube Link ${index + 1}`}
+                    placeholder={`Video Link ${index + 1}`}
                     value={link}
                     onChange={(e) => handleLinkChange(index, e)}
                   />
