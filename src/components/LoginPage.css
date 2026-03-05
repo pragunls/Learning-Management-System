@@ -31,13 +31,13 @@ body {
   justify-content: space-between;
   align-items: center;
   padding: 1rem 2rem;
-  background: #fff;
+  background: #000;
   border-bottom: 1px solid #fff;
 }
 
 .logo-image {
   background-image: url('/public/images/seer_logo.png');
-  width: 150px;
+  width: 130px;
 }
 
 .logo h1 {
@@ -66,25 +66,6 @@ body {
   color: #4db6ac;
 } 
 
-.settings-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: #f1f3f4;
-  padding: 0.5rem;
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  transition: background-color 0.3s ease;
-}
-
-.settings-btn:hover {
-  background-color: #4db6ac;
-}
-
 .nav-btn {
   padding: 0.5rem 1rem;
   border: none;
@@ -98,13 +79,15 @@ body {
 
 .register-btn {
   background: transparent;
-  color: #f1f3f4;
-  border: 1px solid #ddd;
+  color: #f26728;
+  border: 2px solid #f26728;
+  padding-top: 10px;
+  padding-bottom: 10px;
 }
 
 .register-btn:hover {
-  background-color: #4db6ac;
-  border-color: #4db6ac;
+  background-color: #f26728;
+  border-color: #f26728;
   color: #fff;
 }
 

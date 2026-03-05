@@ -142,12 +142,13 @@ const Courses = () => {
   return (
     <div className="courses-main">
       <header className="dashboard-header">
-        <div className="logo">LMS</div>
+        <div>
+          <img src="/images/seer_logo.png" alt="Seer Logo" className="logo-image" />
+        </div>
         <nav className="dashboard-nav">
-          <NavLink to="/dashboard" style={{ textDecoration: 'none' }}>DASHBOARD</NavLink>
-          <NavLink to="/courses" className={({isActive}) => isActive ? "active" : ""}>COURSES</NavLink>
-          <NavLink to="/settings" style={{textDecoration:'none'}}>SETTINGS</NavLink>
-          <NavLink to="/profile" style={{ textDecoration: 'none' }}>PROFILE</NavLink>
+          <a href="/dashboard" style={{textDecoration:'none'}} className="active">DASHBOARD</a>
+          <a href="/settings" style={{textDecoration:'none'}}>SETTINGS</a>
+          <a href="/profile" style={{textDecoration:'none'}}>PROFILE</a>
           <button className="logout-btn">LOG OUT</button>
         </nav>
       </header>

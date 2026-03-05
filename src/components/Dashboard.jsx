@@ -2,16 +2,18 @@ import React from 'react';
 import './Dashboard.css';
 
 const upcomingEvents = [
-  { date: 'Sep 20', title: 'Marketing 101 Quiz' },
-  { date: 'Sep 22', title: 'Web Development Project Due' },
-  { date: 'Sep 25', title: 'Biology Lab Report' },
+  { date: 'Sep 20', title: 'AIML Quiz' },
+  { date: 'Sep 22', title: 'Machine Learning Project Due' },
+  { date: 'Sep 25', title: 'Data Analysis Report' },
 ];
 
 const Dashboard = () => {
   return (
     <div className="dashboard-main">
       <header className="dashboard-header">
-        <div className="logo">LMS</div>
+        <div>
+          <img src="/images/seer_logo.png" alt="Seer Logo" className="logo-image" />
+        </div>
         <nav className="dashboard-nav">
           <a href="/dashboard" style={{textDecoration:'none'}} className="active">DASHBOARD</a>
           <a href="/settings" style={{textDecoration:'none'}}>SETTINGS</a>
@@ -32,7 +34,7 @@ const Dashboard = () => {
         <section className="main-section">
           <h2>Welcome, User!</h2>
           <p>Here's a quick overview of your progress.</p>
-          <div className="stats-row">x
+          <div className="stats-row">
             <div className="stats-card">
               <div className="stats-title">Total Courses</div>
               <div className="stats-value">8</div>

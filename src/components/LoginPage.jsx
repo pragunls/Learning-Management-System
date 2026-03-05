@@ -41,7 +41,7 @@ const LoginPage = () => {
         </div>
         <nav className="nav">
           <button className="nav-btn register-btn">REGISTER</button>
-          <button className="nav-btn signin-btn">SIGN IN</button>
+          {/* <button className="nav-btn signin-btn">SIGN IN</button> */}
         </nav>
       </header>
 

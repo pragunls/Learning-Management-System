@@ -1,15 +1,18 @@
 /* --- General Page & Container Styles --- */
+html, body {
+  scrollbar-width: none;
+}
+
 .courses-main {
   background-color: #111;
   min-height: 100vh;
   color: #eaeaea;
   font-family: 'Segoe UI', Arial, sans-serif;
-  padding: 2rem;
 }
 
 .courses-content {
   display: flex;
-  gap: 2rem;
+  padding: 2rem 1rem;
 }
 
 .main-section {
@@ -202,11 +205,9 @@
   background: #282834;
 }
 
-.logo {
-  font-size: 2rem;
-  font-weight: bold;
-  color: #2be2c2;
-  letter-spacing: 2px;
+.logo-image {
+  background-image: url('/public/images/seer_logo.png');
+  width: 130px;
 }
 
 .dashboard-nav {
@@ -249,7 +250,7 @@
 
 .sidebar {
   min-width: 220px;
-  background: #181818;
+  background: #222 !important;
   border-radius: 10px;
   margin-right: 2rem;
   padding: 1rem 0.5rem;
