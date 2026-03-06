@@ -2,21 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import './Courses.css';
 
+
 const Courses = () => {
-  const [courses, setCourses] = useState([
-    {
-      id: 1,
-      title: "Introduction to Computer Science",
-      description: "Learn the fundamentals of computer science, including algorithms, data structures, and programming concepts.",
-      instructor: "Jane Doe"
-    },
-    {
-      id: 2,
-      title: "Web Development Basics",
-      description: "A beginner-friendly course covering HTML, CSS, and JavaScript for building interactive websites.",
-      instructor: "John Smith"
-    }
-  ]);
+  const [courses, setCourses] = useState([]); 
 
   const [newCourse, setNewCourse] = useState({
     title: '',
@@ -27,7 +15,7 @@ const Courses = () => {
   const [editingCourse, setEditingCourse] = useState(null);
   const [error, setError] = useState('');
 
-  useEffect(() => {
+   useEffect(() => {
     fetch('/api/courses')
       .then((response) => {
         if (!response.ok) throw new Error('Failed to load courses');
