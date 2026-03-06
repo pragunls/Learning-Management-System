@@ -196,7 +196,7 @@ const Courses = () => {
                   <input
                     type="url"
                     className="youtube-link-input"
-                    placeholder={`Video Link ${index + 1}`}
+                    placeholder={`Video Link`}
                     value={link}
                     onChange={(e) => handleLinkChange(index, e)}
                   />

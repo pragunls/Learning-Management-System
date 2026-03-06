@@ -76,15 +76,13 @@
   transition: background 0.2s, color 0.2s;
 }
 .sidebar-active {
-  background: #2be2c2;
+  background-color: #2be2c2 !important;
   color: #222 !important;
-  font-weight: bold;
-  border-radius: 6px;
+  font-weight: bold !important;
+  border-radius: 10px !important;
 }
 .sidebar-active a {
-  background: #2be2c2;
-  color: #222 !important;
-  font-weight: bold;
+  background-color: #2be2c2 !important;
 }
 .main-section {
   flex: 1;
