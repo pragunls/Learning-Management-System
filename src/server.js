@@ -6,7 +6,6 @@ const env = dotenv.config().parsed || {}
 const supabaseUrl = env.SUPABASE_URL;
 const supabaseKey = env.SUPABASE_KEY;
 
-console.log(supabaseKey);
 
 if (!supabaseUrl || !supabaseKey) {
   throw new Error("Missing Supabase environment variables");
@@ -49,6 +48,36 @@ export const api = {
       
     if (error) throw error;
     return data;
+  },
+
+  getCourseById: async (courseId) => {
+    // FIX: Convert the string parameter (req.params.id) to an integer
+    const numericCourseId = parseInt(courseId, 10); 
+    
+    // Check if conversion failed (e.g., if the ID was non-numeric)
+    if (isNaN(numericCourseId)) {
+        throw new Error("Invalid course ID format.");
+    }
+    
+    const { data, error } = await supabase
+      .from('courses')
+      .select('*')
+      // Use the correctly parsed numeric ID
+      .eq('course_id', numericCourseId) 
+      .single(); 
+
+    if (error) throw error;
+    return data;
+  }, 
+
+  createCourse: async (courseData) => {
+    const { data, error } = await supabase
+      .from('courses')
+      .insert([courseData])
+      .select();
+      
+    if (error) throw error;
+    return data[0];
   }
 };
 
@@ -74,9 +103,38 @@ app.get("/api/courses", async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-}
+});
 
-);
+app.get("/api/courses/:id", async (req, res) => {
+  try {
+    // 1. Get the ID from the URL parameter
+    const courseId = req.params.id;
+    
+    // 2. Call the data function
+    const course = await api.getCourseById(courseId);
+    
+    if (!course) {
+      // If Supabase returns null (no matching course)
+      return res.status(404).json({ error: "Course not found." });
+    }
+    
+    // 3. Send the single course object back
+    res.json(course);
+  } catch (err) {
+    console.error(`Error fetching course ${req.params.id}:`, err.message);
+    res.status(500).json({ error: "Failed to fetch course data." });
+  }
+});
+
+app.post("/api/courses", async (req, res) => {
+  try {
+    const newCourse = await api.createCourse(req.body);
+    res.status(201).json(newCourse);
+  } catch (err) {
+    console.error("Error creating course:", err.message);
+    res.status(500).json({ error: "Failed to create course." });
+  }
+});
 
 
 // Start server

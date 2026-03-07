@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { NavLink } from 'react-router-dom';
+import React, { useState, useEffect, useCallback } from 'react';
+import { NavLink, Link } from 'react-router-dom';
 import './Courses.css';
 
 
@@ -15,15 +15,29 @@ const Courses = () => {
   const [editingCourse, setEditingCourse] = useState(null);
   const [error, setError] = useState('');
 
-   useEffect(() => {
-    fetch('/api/courses')
-      .then((response) => {
-        if (!response.ok) throw new Error('Failed to load courses');
-        return response.json();
-      })
-      .then((data) => setCourses(data))
-      .catch((err) => setError(err.message));
-  }, []);
+  // ----------------------------------------------------
+  // 1. Define the reusable fetchCourses function (FIX)
+  // ----------------------------------------------------
+  const fetchCourses = useCallback(async () => {
+    try {
+      const response = await fetch('/api/courses');
+      if (!response.ok) throw new Error('Failed to load courses');
+      
+      const data = await response.json();
+      setCourses(data);
+      setError('');
+    } catch (err) {
+      setError(err.message);
+    }
+  }, []); // Dependency array is empty since it relies only on setCourses, which is stable
+
+  // 2. Initial fetch when component mounts (FIX)
+  // Replaces your original useEffect block
+  useEffect(() => {
+    fetchCourses();
+  }, [fetchCourses]); 
+
+  // ... (handleInputChange, handleLinkChange, etc. remain the same)
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -68,7 +82,8 @@ const Courses = () => {
     try {
       let response;
       if (editingCourse) {
-        response = await fetch(`/api/courses/${editingCourse.id}`, {
+        // --- PUT Logic ---
+        response = await fetch(`/api/courses/${editingCourse.course_id}`, { 
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(courseToSave),
@@ -76,11 +91,11 @@ const Courses = () => {
 
         if (!response.ok) throw new Error('Failed to update course');
 
-        const updatedCourse = await response.json();
-        setCourses(courses.map(course =>
-          course.id === updatedCourse.id ? updatedCourse : course
-        ));
+        // CALL: Refetch the whole list after update (FIX)
+        await fetchCourses(); 
+
       } else {
+        // --- POST (Add Course) Logic ---
         response = await fetch('/api/courses', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -88,9 +103,11 @@ const Courses = () => {
         });
 
         if (!response.ok) throw new Error('Failed to add course');
-        const newCourseData = await response.json();
-        setCourses([...courses, newCourseData]);
+        
+        // CALL: Refetch the whole list after adding a new course (FIX)
+        await fetchCourses();
       }
+      
       setNewCourse({ title: '', description: '', instructor: '', youtubeLinks: [''] });
       setEditingCourse(null);
       setError('');
@@ -99,14 +116,17 @@ const Courses = () => {
     }
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (courseId) => { 
     try {
-      const response = await fetch(`/api/courses/${id}`, {
+      // --- DELETE Logic ---
+      const response = await fetch(`/api/courses/${courseId}`, { 
         method: 'DELETE',
       });
       if (!response.ok) throw new Error('Failed to delete course');
 
-      setCourses(courses.filter(course => course.id !== id));
+      // CALL: Refetch the whole list after deletion (FIX)
+      await fetchCourses();
+      
       setError('');
     } catch (err) {
       setError('Failed to delete course');
@@ -134,9 +154,10 @@ const Courses = () => {
           <img src="/images/seer_logo.png" alt="Seer Logo" className="logo-image" />
         </div>
         <nav className="dashboard-nav">
-          <a href="/dashboard" style={{textDecoration:'none'}} className="active">DASHBOARD</a>
-          <a href="/settings" style={{textDecoration:'none'}}>SETTINGS</a>
-          <a href="/profile" style={{textDecoration:'none'}}>PROFILE</a>
+          <NavLink to="/dashboard" style={{ textDecoration: 'none' }}>DASHBOARD</NavLink>
+          <NavLink to="/courses" className={({isActive}) => isActive ? "active" : ""}>COURSES</NavLink>
+          <NavLink to="/settings" style={{textDecoration:'none'}}>SETTINGS</NavLink>
+          <NavLink to="/profile" style={{ textDecoration: 'none' }}>PROFILE</NavLink>
           <button className="logout-btn">LOG OUT</button>
         </nav>
       </header>
@@ -180,7 +201,7 @@ const Courses = () => {
               <label style={{ color: 'white', fontWeight: 'bold', fontSize: '1.5rem', paddingBottom: '1rem' }}>YouTube Links:</label>
               {currentCourseState.youtubeLinks.map((link, index) => (
                 <div key={index} className="link-input-container">
-                  <div class="index-container"><label class="link-index">{index + 1}.</label></div>
+                  <div className="index-container"><label className="link-index">{index + 1}.</label></div>
                   <input
                     type="url"
                     className="youtube-link-input"
@@ -188,7 +209,6 @@ const Courses = () => {
                     value={link}
                     onChange={(e) => handleLinkChange(index, e)}
                   />
-                  {/* The condition has been changed here */}
                   {currentCourseState.youtubeLinks.length > 1 && (
                     <button type="button" className="remove-link-btn" onClick={() => handleRemoveLink(index)}>
                       &minus;
@@ -211,15 +231,38 @@ const Courses = () => {
               <p>No courses available</p>
             ) : (
               courses.map((course) => (
-                <div key={course.id} className="course-card">
-                  <h3>{course.title}</h3>
-                  <p>{course.description}</p>
-                  <p>Instructor: {course.instructor}</p>
-                  <div className="course-actions">
-                    <button onClick={() => handleEdit(course)}>Edit</button>
-                    <button onClick={() => handleDelete(course.id)}>Delete</button>
+                // 1. Wrap the entire card in a Link
+                <Link 
+                  to={`/courses/${course.course_id}`} // Sets the destination URL
+                  key={course.course_id} 
+                  className="course-card-link" // Use this class for styling link behavior if needed
+                >
+                  <div className="course-card"> 
+                    <h3>{course.title}</h3>
+                    <p>{course.description}</p>
+                    <p>Instructor: {course.instructor}</p>
+                    <div className="course-actions">
+                      <button 
+                        onClick={(e) => {
+                          e.preventDefault(); // Prevents default link action
+                          e.stopPropagation(); // Stops event from bubbling up to the Link
+                          handleEdit(course);
+                        }}
+                      >
+                        Edit
+                      </button>
+                      <button 
+                        onClick={(e) => {
+                          e.preventDefault(); // Prevents default link action
+                          e.stopPropagation(); // Stops event from bubbling up to the Link
+                          handleDelete(course.course_id); 
+                        }}
+                      >
+                        Delete
+                      </button>
+                    </div>
                   </div>
-                </div>
+                </Link>
               ))
             )}
           </div>

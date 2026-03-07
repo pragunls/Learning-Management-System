@@ -314,3 +314,9 @@ html, body {
   display: flex;
   align-items: center;
 }
+
+
+.course-card-link {
+  text-decoration: none; 
+  color: inherit; 
+}
