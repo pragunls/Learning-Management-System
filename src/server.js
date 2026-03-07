@@ -78,6 +78,44 @@ export const api = {
       
     if (error) throw error;
     return data[0];
+  },
+
+  updateCourse: async (courseId, updates) => {
+    const numericCourseId = parseInt(courseId, 10);
+    if (isNaN(numericCourseId)) {
+        throw new Error("Invalid course ID format.");
+    }
+    
+    const { data, error } = await supabase
+      .from('courses')
+      .update(updates)
+      .eq('course_id', numericCourseId)
+      .select();
+      
+    if (error) {
+        console.error(`Supabase Error updating course ${courseId}:`, error);
+        throw error;
+    }
+    return data[0];
+  },
+
+  deleteCourse: async (courseId) => {
+    // Note: It's good practice to ensure the ID is a number
+    const numericCourseId = parseInt(courseId, 10);
+    if (isNaN(numericCourseId)) {
+        throw new Error("Invalid course ID format.");
+    }
+    
+    const { error } = await supabase
+      .from('courses')
+      .delete() // The delete command
+      .eq('course_id', numericCourseId); // The condition for deletion
+
+    if (error) {
+      console.error(`Supabase Error deleting course ${courseId}:`, error);
+      throw error;
+    }
+    return true; // Return a success indicator
   }
 };
 
@@ -133,6 +171,34 @@ app.post("/api/courses", async (req, res) => {
   } catch (err) {
     console.error("Error creating course:", err.message);
     res.status(500).json({ error: "Failed to create course." });
+  }
+});
+
+app.put("/api/courses/:id", async (req, res) => {
+  try {
+    const courseId = req.params.id; // Get ID from URL parameter
+    
+    // Call the database function
+    const updatedCourse = await api.updateCourse(courseId, req.body);
+    
+    // Send the updated course object back
+    res.json(updatedCourse);
+  } catch (err) {
+    console.error(`Error updating course ${req.params.id}:`, err.message);
+    res.status(500).json({ error: "Failed to update course." });
+  }
+});
+
+app.delete("/api/courses/:id", async (req, res) => {
+  try {
+    const courseId = req.params.id; // Get the ID from the URL parameter
+    await api.deleteCourse(courseId);
+    
+    // Send a 204 No Content status, which is standard for successful deletions
+    res.status(204).send(); 
+  } catch (err) {
+    console.error(`Error deleting course ${req.params.id}:`, err.message);
+    res.status(500).json({ error: "Failed to delete course." });
   }
 });
 

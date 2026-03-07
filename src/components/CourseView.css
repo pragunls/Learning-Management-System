@@ -78,13 +78,13 @@
 
 /* --- Video List Sidebar --- */
 .video-list-sidebar {
-  flex: 0.8; /* Takes up less space */
-  min-width: 200px;
-  background: #181818;
+  flex: 0.8;
+  min-width: 350px !important;
+  background: #000;
   border-radius: 10px;
   padding: 1rem;
-  max-height: 80vh; /* Prevents sidebar from getting too long */
-  overflow-y: auto; /* Allows scrolling within the video list */
+  /* max-height: 80vh; */
+  overflow-y: auto;
 }
 
 .video-list-sidebar h3 {
@@ -104,7 +104,7 @@
   display: flex;
   gap: 10px;
   padding: 10px 15px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   border-radius: 6px;
   background-color: #222;
   cursor: pointer;

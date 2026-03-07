@@ -10,79 +10,68 @@ const Courses = () => {
     title: '',
     description: '',
     instructor: '',
-    youtubeLinks: ['']
+    youtubeLinks: [{ title: '', url: '' }] 
   });
   const [editingCourse, setEditingCourse] = useState(null);
   const [error, setError] = useState('');
 
-  // ----------------------------------------------------
-  // 1. Define the reusable fetchCourses function (FIX)
-  // ----------------------------------------------------
   const fetchCourses = useCallback(async () => {
     try {
       const response = await fetch('/api/courses');
       if (!response.ok) throw new Error('Failed to load courses');
-      
       const data = await response.json();
       setCourses(data);
       setError('');
     } catch (err) {
       setError(err.message);
     }
-  }, []); // Dependency array is empty since it relies only on setCourses, which is stable
+  }, []); 
 
-  // 2. Initial fetch when component mounts (FIX)
-  // Replaces your original useEffect block
   useEffect(() => {
     fetchCourses();
   }, [fetchCourses]); 
-
-  // ... (handleInputChange, handleLinkChange, etc. remain the same)
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     const currentCourse = editingCourse || newCourse;
     const setter = editingCourse ? setEditingCourse : setNewCourse;
-
     setter({ ...currentCourse, [name]: value });
   };
 
-  const handleLinkChange = (index, e) => {
+  const handleLinkFieldChange = (index, fieldName, value) => {
     const currentCourse = editingCourse || newCourse;
     const setter = editingCourse ? setEditingCourse : setNewCourse;
-
     const updatedLinks = [...currentCourse.youtubeLinks];
-    updatedLinks[index] = e.target.value;
+    updatedLinks[index] = { ...updatedLinks[index], [fieldName]: value }; 
     setter({ ...currentCourse, youtubeLinks: updatedLinks });
   };
 
   const handleAddLink = () => {
     const currentCourse = editingCourse || newCourse;
     const setter = editingCourse ? setEditingCourse : setNewCourse;
-    setter({ ...currentCourse, youtubeLinks: [...currentCourse.youtubeLinks, ''] });
+    setter({ ...currentCourse, youtubeLinks: [...currentCourse.youtubeLinks, { title: '', url: '' }] });
   };
 
   const handleRemoveLink = (index) => {
     const currentCourse = editingCourse || newCourse;
     const setter = editingCourse ? setEditingCourse : setNewCourse;
-
     const updatedLinks = currentCourse.youtubeLinks.filter((_, i) => i !== index);
     setter({ ...currentCourse, youtubeLinks: updatedLinks });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const courseToSave = editingCourse ? editingCourse : newCourse;
+    const courseToSave = editingCourse || newCourse;
+    courseToSave.youtubeLinks = courseToSave.youtubeLinks.filter(link => link.url && link.url.trim() !== '');
 
     if (!courseToSave.title || !courseToSave.description || !courseToSave.instructor) {
-      setError('All fields are required');
+      setError('Course Title, Description, and Instructor are required.');
       return;
     }
-
+    
     try {
       let response;
       if (editingCourse) {
-        // --- PUT Logic ---
         response = await fetch(`/api/courses/${editingCourse.course_id}`, { 
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
@@ -90,12 +79,8 @@ const Courses = () => {
         });
 
         if (!response.ok) throw new Error('Failed to update course');
-
-        // CALL: Refetch the whole list after update (FIX)
         await fetchCourses(); 
-
       } else {
-        // --- POST (Add Course) Logic ---
         response = await fetch('/api/courses', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -103,12 +88,10 @@ const Courses = () => {
         });
 
         if (!response.ok) throw new Error('Failed to add course');
-        
-        // CALL: Refetch the whole list after adding a new course (FIX)
         await fetchCourses();
       }
       
-      setNewCourse({ title: '', description: '', instructor: '', youtubeLinks: [''] });
+      setNewCourse({ title: '', description: '', instructor: '', youtubeLinks: [{ title: '', url: '' }] }); 
       setEditingCourse(null);
       setError('');
     } catch (err) {
@@ -118,14 +101,12 @@ const Courses = () => {
 
   const handleDelete = async (courseId) => { 
     try {
-      // --- DELETE Logic ---
       const response = await fetch(`/api/courses/${courseId}`, { 
         method: 'DELETE',
       });
       if (!response.ok) throw new Error('Failed to delete course');
-
-      // CALL: Refetch the whole list after deletion (FIX)
-      await fetchCourses();
+      
+      await fetchCourses(); 
       
       setError('');
     } catch (err) {
@@ -135,13 +116,17 @@ const Courses = () => {
 
   const handleEdit = (course) => {
     setEditingCourse(course);
-    setNewCourse({ ...course, youtubeLinks: course.youtubeLinks || [''] });
+    const initialLinks = Array.isArray(course.youtubeLinks) && course.youtubeLinks.length > 0
+      ? course.youtubeLinks
+      : [{ title: '', url: '' }];
+
+    setNewCourse({ ...course, youtubeLinks: initialLinks });
     setError('');
   };
 
   const cancelEdit = () => {
     setEditingCourse(null);
-    setNewCourse({ title: '', description: '', instructor: '', youtubeLinks: [''] });
+    setNewCourse({ title: '', description: '', instructor: '', youtubeLinks: [{ title: '', url: '' }] });
     setError('');
   };
 
@@ -198,17 +183,33 @@ const Courses = () => {
             />
             <div className="youtube-links-section">
               <br></br>
-              <label style={{ color: 'white', fontWeight: 'bold', fontSize: '1.5rem', paddingBottom: '1rem' }}>YouTube Links:</label>
-              {currentCourseState.youtubeLinks.map((link, index) => (
+              <label style={{ color: 'white', fontWeight: 'bold', fontSize: '1.5rem', paddingBottom: '1rem' }}>Video Contents:</label>
+              
+              {currentCourseState.youtubeLinks.map((video, index) => (
                 <div key={index} className="link-input-container">
                   <div className="index-container"><label className="link-index">{index + 1}.</label></div>
-                  <input
-                    type="url"
-                    className="youtube-link-input"
-                    placeholder={`Video Link`}
-                    value={link}
-                    onChange={(e) => handleLinkChange(index, e)}
-                  />
+                  
+                  {/* NEW WRAPPER: This group holds the two inputs and will grow/shrink */}
+                  <div className="video-inputs-group">
+                    {/* Title Input Field */}
+                    <input
+                      type="text"
+                      className="youtube-link-title-input" 
+                      placeholder={`Video Title`}
+                      value={video.title || ''} 
+                      onChange={(e) => handleLinkFieldChange(index, 'title', e.target.value)}
+                    />
+                    
+                    {/* URL Input Field */}
+                    <input
+                      type="url"
+                      className="youtube-link-input"
+                      placeholder={`YouTube URL`}
+                      value={video.url || ''} 
+                      onChange={(e) => handleLinkFieldChange(index, 'url', e.target.value)}
+                    />
+                  </div>
+                  
                   {currentCourseState.youtubeLinks.length > 1 && (
                     <button type="button" className="remove-link-btn" onClick={() => handleRemoveLink(index)}>
                       &minus;
@@ -231,21 +232,20 @@ const Courses = () => {
               <p>No courses available</p>
             ) : (
               courses.map((course) => (
-                // 1. Wrap the entire card in a Link
                 <Link 
-                  to={`/courses/${course.course_id}`} // Sets the destination URL
+                  to={`/courses/${course.course_id}`} 
                   key={course.course_id} 
-                  className="course-card-link" // Use this class for styling link behavior if needed
+                  className="course-card-link" 
                 >
                   <div className="course-card"> 
                     <h3>{course.title}</h3>
-                    <p>{course.description}</p>
+                    <p style={{ marginBottom: '1rem' }}>{course.description}</p>
                     <p>Instructor: {course.instructor}</p>
                     <div className="course-actions">
                       <button 
                         onClick={(e) => {
-                          e.preventDefault(); // Prevents default link action
-                          e.stopPropagation(); // Stops event from bubbling up to the Link
+                          e.preventDefault(); 
+                          e.stopPropagation(); 
                           handleEdit(course);
                         }}
                       >
@@ -253,8 +253,8 @@ const Courses = () => {
                       </button>
                       <button 
                         onClick={(e) => {
-                          e.preventDefault(); // Prevents default link action
-                          e.stopPropagation(); // Stops event from bubbling up to the Link
+                          e.preventDefault(); 
+                          e.stopPropagation(); 
                           handleDelete(course.course_id); 
                         }}
                       >

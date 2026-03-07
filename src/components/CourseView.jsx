@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import './CoursePage.css'; 
+import './CourseView.css'; 
 
 // Utility function to extract the embed source URL from a standard YouTube URL
 const getYouTubeEmbedUrl = (url) => {
@@ -9,7 +9,7 @@ const getYouTubeEmbedUrl = (url) => {
     const urlObj = new URL(url);
     const videoId = urlObj.searchParams.get('v');
     if (videoId) {
-      return `https://www.youtube.com/embed/${videoId}?rel=0`; // Added rel=0 for cleaner embeds
+      return `https://www.youtube.com/embed/${videoId}?rel=0`; 
     }
     if (urlObj.hostname === 'youtu.be') {
         const path = urlObj.pathname.substring(1);
@@ -28,7 +28,7 @@ const CourseView = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   
-  // State to track which video URL is currently playing
+  // FIX 1: State to track which video OBJECT is currently playing (or its URL)
   const [selectedVideoUrl, setSelectedVideoUrl] = useState('');
 
   // Fetch the specific course data
@@ -52,9 +52,9 @@ const CourseView = () => {
         
         setCourse(data);
         
-        // Set the first video as selected when data is loaded
+        // FIX 2: Set the selected video URL to the 'url' property of the first object
         if (data.youtubeLinks && data.youtubeLinks.length > 0) {
-          setSelectedVideoUrl(data.youtubeLinks[0]);
+          setSelectedVideoUrl(data.youtubeLinks[0].url);
         }
         
       } catch (err) {
@@ -68,31 +68,35 @@ const CourseView = () => {
     fetchCourse();
   }, [courseId]); 
 
-  // --- CONDITIONAL RENDERING FOR DEBUGGING ---
+  // --- CONDITIONAL RENDERING ---
 
   if (loading) {
-    // This should show up immediately if the component renders
     return <div className="course-loading">Loading Course Details...</div>;
   }
 
   if (error || !course) {
-    // If the fetch failed or the course is null after loading, show this
     return <div className="course-error">Error loading course. Details: {error || 'No data found.'}</div>;
   }
   
   // Safely destructure properties
   const { title, description, instructor, youtubeLinks } = course;
   
-  // Ensure youtubeLinks is an array for safety, even if Supabase returns null
+  // Ensure videoLinks is always an array for safe iteration
   const videoLinks = Array.isArray(youtubeLinks) ? youtubeLinks : []; 
   
   const embedUrl = getYouTubeEmbedUrl(selectedVideoUrl);
 
+  // ----------------------------------------------------
+  // USE DERIVED VARIABLES IN JSX (UPDATED)
+  // ----------------------------------------------------
+  const currentVideoIndex = videoLinks.findIndex(link => link.url === selectedVideoUrl) + 1;
+  const currentVideoTitle = videoLinks.find(link => link.url === selectedVideoUrl)?.title || `Video ${currentVideoIndex}`;
+
   return (
     <div className="course-view-main">
       <header className="course-header">
-        <h1>{title}</h1>
-        <p>Instructor: {instructor}</p>
+        <h1 style={{ marginBottom: '1rem' }}>{title}</h1>
+        <p style={{ marginBottom: '0.1rem' }}>Instructor: {instructor}</p>
         <p>{description}</p>
       </header>
 
@@ -101,14 +105,14 @@ const CourseView = () => {
         <aside className="video-list-sidebar">
           <h3>Course Videos ({videoLinks.length})</h3>
           <ul className="video-list">
-            {videoLinks.map((link, index) => (
+            {videoLinks.map((video, index) => (
               <li 
                 key={index} 
-                className={link === selectedVideoUrl ? 'video-list-item active' : 'video-list-item'}
-                onClick={() => setSelectedVideoUrl(link)}
+                className={video.url === selectedVideoUrl ? 'video-list-item active' : 'video-list-item'}
+                onClick={() => setSelectedVideoUrl(video.url)}
               >
                 <span className="video-index">{index + 1}.</span>
-                <span className="video-title">Video {index + 1}</span>
+                <span className="video-title">{video.title || `Video ${index + 1}`}</span> 
               </li>
             ))}
           </ul>
@@ -116,7 +120,19 @@ const CourseView = () => {
 
         {/* Main Video Player Section */}
         <section className="video-player-section">
-          <h2>Now Playing: {videoLinks.findIndex(link => link === selectedVideoUrl) + 1}</h2>
+          <h2>
+            {/* <span style={{marginRight: "0.8rem", fontWeight: 'normal'}}>Now Playing:</span> */}
+            
+            {/* Display Index */}
+            <span style={{ fontWeight: 'bold', marginRight: '0.5rem', fontSize: '1.6rem' }}>
+              {currentVideoIndex}.
+            </span>
+            
+            {/* Display Title */}
+            <span style={{fontWeight: 'bold', fontSize: '1.6rem'}}>
+              {currentVideoTitle}
+            </span>
+          </h2>
           
           <div className="video-embed-container">
             {embedUrl && embedUrl.includes('embed') ? (

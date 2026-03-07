@@ -1,6 +1,10 @@
-/* --- General Page & Container Styles --- */
+/* --- Global & General Page Styles --- */
+/* Hide scrollbar but keep scrolling functionality */
 html, body {
-  scrollbar-width: none;
+  scrollbar-width: none; /* Firefox */
+}
+::-webkit-scrollbar {
+  width: 0; /* Chrome, Safari, Edge */
 }
 
 .courses-main {
@@ -8,11 +12,13 @@ html, body {
   min-height: 100vh;
   color: #eaeaea;
   font-family: 'Segoe UI', Arial, sans-serif;
+  padding: 0; 
 }
 
 .courses-content {
   display: flex;
   padding: 2rem 1rem;
+  gap: 2rem;
 }
 
 .main-section {
@@ -65,7 +71,7 @@ html, body {
   background: #26c1a3;
 }
 
-/* --- New YouTube Links Section Styles --- */
+/* --- YouTube Links Section Styles --- */
 .youtube-links-section {
   margin-bottom: 1rem;
 }
@@ -78,23 +84,65 @@ html, body {
 }
 
 .link-input-container {
+  /* Main flex container for index, inputs group, and button */
   display: flex;
-  gap: 1rem;
-  margin-bottom: 0.1rem !important;
+  flex-wrap: wrap; /* Allows inputs to wrap */
+  gap: 0.5rem; 
+  margin-bottom: 0.5rem; 
+  align-items: flex-start; /* Aligns content to the top */
 }
 
-.youtube-link-input {
-  flex-grow: 1;
-  padding: 0.8rem !important;
+.video-inputs-group {
+  /* FIX: Groups and stacks the Title and URL inputs */
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1; /* Takes up all available space next to the index and button */
+  gap: 0.5rem; /* Space between title and URL inputs */
+  order: 2;
+}
+
+.youtube-link-title-input {
+  /* Ensures title input takes full width of the group */
+  width: 100%; 
+  padding: 0.8rem;
+  margin: 0 !important;
+  margin-bottom: 0.2rem !important; /* Remove generic margins */
   border: 1px solid #333;
   border-radius: 6px;
   background-color: #222;
   color: #eaeaea;
 }
 
+.youtube-link-input {
+  /* Ensures URL input takes full width of the group */
+  width: 100%;
+  padding: 0.8rem;
+  margin: 0; /* Remove generic margins */
+  border: 1px solid #333;
+  border-radius: 6px;
+  background-color: #222;
+  color: #eaeaea;
+}
+
+.link-index {
+  color: #2be2c2; 
+  font-weight: bold; 
+  font-size: 1.1rem;
+  margin-right: 0.5rem; 
+  order: 1;
+}
+
+.index-container {
+  /* FIX: Adjusts the index vertically to align with the inputs group */
+  display: flex;
+  align-items: center;
+  flex-shrink: 0; 
+  margin-top: 0.8rem; /* Pushes the index down to align with the first input */
+}
+
 .add-link-btn,
 .remove-link-btn {
-  /* Keep common styles */
+  /* Square button size and centering */
   background: #2be2c2;
   color: #222;
   border: none;
@@ -102,20 +150,31 @@ html, body {
   font-weight: bold;
   cursor: pointer;
   transition: background 0.2s;
-  font-size: 1.2rem; /* Slightly smaller font for the symbol */
+  font-size: 1.2rem;
   line-height: 1;
-
-  /* New styles for smaller square shape */
-  width: 44px;   /* Set a fixed width */
-  height: 42px;  /* Set a fixed height */
-  padding: 0;    /* Remove padding to make it truly square based on width/height */
-  display: flex; /* Use flexbox to center the minus sign */
+  width: 49px;
+  height: 47px;
+  padding: 0;
+  
+  display: flex;
   justify-content: center;
   align-items: center;
+  flex-shrink: 0; /* Prevents shrinking */
+  
+  /* FIX: Vertically center the button with respect to the entire input group */
+  align-self: center; 
+  margin-top: 0.6rem !important;
+  order: 3; /* Positions it after the inputs group */
 }
 
-.add-link-btn{
-  margin-top: 12px;
+
+.remove-link-btn {
+  width: 44px;
+  height: 42px;
+  margin-top: 0rem !important;
+  margin-bottom: 1.1rem;
+  margin-right: 0rem;
+  margin-left: 1rem;
 }
 
 .add-link-btn:hover {
@@ -254,7 +313,7 @@ html, body {
 
 .sidebar {
   min-width: 220px;
-  background: #222 !important;
+  background: #181818;
   border-radius: 10px;
   margin-right: 2rem;
   padding: 1rem 0.5rem;
@@ -300,21 +359,6 @@ html, body {
   border-radius: 0 0 16px 16px;
   margin-top: 2rem;
 }
-
-.link-index{
-  color: white;
-  font-weight: medium !important;
-  font-size: 1.1rem !important;
-  margin-bottom: 1rem !important;
-  margin-right: 0.2rem !important;
-  margin-left: 0.3rem !important;
-}
-
-.index-container{
-  display: flex;
-  align-items: center;
-}
-
 
 .course-card-link {
   text-decoration: none; 
