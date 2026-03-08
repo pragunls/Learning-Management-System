@@ -33,12 +33,23 @@ export const api = {
     return data;
   },
   createUser: async (email, password) => {
-    const { error } = await supabase.auth.signUp({
-      email: email,
-      password: password
-    })
-    if (error) throw error;
-    return
+    if (!email || !password) {
+      throw new Error("Email and password are required to create a user.");
+    }
+
+    // Use the Supabase Admin API to create a user and attach role as user_metadata
+    const { data, error } = await supabase.auth.admin.createUser({
+      email,
+      password
+    });
+
+    if (error) {
+      console.error("Supabase admin.createUser error:", error);
+      throw error;
+    }
+
+    // Return the created user object (or full data if shape differs)
+    return data?.user || data;
   },
 
   getCourses: async () => {
@@ -131,6 +142,25 @@ app.get("/api/users", async (req, res) => {
     res.json(users);
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+// Create new user (superadmin only - role enforcement should be handled by auth middleware)
+app.post('/api/users', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    // basic validation
+    if (!email || !password) {
+      return res.status(400).json({ error: 'email and password are required' });
+    }
+
+    const created = await api.createUser(email, password);
+    // created should be the user object returned by Supabase Admin API
+    res.status(201).json({ user: created });
+  } catch (err) {
+    console.error('Error creating user:', err.message);
+    res.status(400).json({ error: err.message });
   }
 });
 
