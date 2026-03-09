@@ -32,20 +32,32 @@ export const api = {
     return data;
   },
   
-  // NEW: Helper function to check if a user exists by email (Admin API)
   userExists: async (email) => {
+    // Removed perPage: 1 to ensure the API doesn't prematurely bail out or use a restricted cache.
     const { data, error } = await supabase.auth.admin.listUsers({
-      perPage: 1,
-      page: 1,
-      email: email
+      email: email // Keep the email filter
     });
 
     if (error) {
       console.error("Supabase Admin listUsers error:", error);
       throw error;
     }
-    return data.users.length > 0; 
-  },
+
+    // This robust check ensures we rely on the returned list content, not just array size.
+    if (!data.users) {
+        return false;
+    }
+    
+    // Check if ANY user in the returned list matches the target email (case-insensitive check).
+    const exists = data.users.some(user => 
+      user.email && user.email.toLowerCase() === email.toLowerCase()
+    );
+    
+    // Console log for debugging:
+    console.log(`[AUTH CHECK] Email: ${email} | Found: ${exists} | Total Users Found by Filter: ${data.users.length}`);
+
+    return exists; 
+},
   
   // Sign-in function
   signInUser: async (email, password) => {
@@ -232,7 +244,7 @@ app.post("/api/auth/login", async (req, res) => {
   }
 });
 
-// Existing /api/auth/register route (Kept for completeness)
+
 app.post('/api/auth/register', async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -249,7 +261,6 @@ app.post('/api/auth/register', async (req, res) => {
 });
 
 
-// Existing: expose getUsers API endpoint
 app.get("/api/users", async (req, res) => {
   try {
     const users = await api.getUsers();
@@ -316,7 +327,6 @@ app.delete("/api/courses/:id", async (req, res) => {
   }
 });
 
-// Logout endpoint for token invalidation
 app.post("/api/auth/logout", async (req, res) => {
   try {
     const token = req.headers.authorization?.split(' ')[1]; 
