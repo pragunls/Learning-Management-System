@@ -15,10 +15,9 @@ export const supabase = createClient(supabaseUrl, supabaseKey);
 const app = express();
 app.use(express.json());
 
-// Example usage in API methods
-// Pass userRole from your authentication/session logic
-// Example: if (!hasPermission(user.role, 'create_course')) throw new Error('Forbidden');
-
+// ----------------------------------------------------
+// 1. DATA ACCESS LAYER (The 'api' Object)
+// ----------------------------------------------------
 export const api = {
   // USERS
   getUsers: async() => {
@@ -32,15 +31,68 @@ export const api = {
     if (error) throw error;
     return data;
   },
-  createUser: async (email, password) => {
-    const { error } = await supabase.auth.signUp({
+  
+  // NEW: Helper function to check if a user exists by email (Admin API)
+  userExists: async (email) => {
+    const { data, error } = await supabase.auth.admin.listUsers({
+      perPage: 1,
+      page: 1,
+      email: email
+    });
+
+    if (error) {
+      console.error("Supabase Admin listUsers error:", error);
+      throw error;
+    }
+    return data.users.length > 0; 
+  },
+  
+  // Sign-in function
+  signInUser: async (email, password) => {
+    const { data, error } = await supabase.auth.signInWithPassword({
       email: email,
       password: password
-    })
-    if (error) throw error;
-    return
+    });
+
+    if (error) {
+      throw error;
+    }
+    return data;
+  },
+  
+  // CreateUser function for new users
+  createUser: async (email, password) => {
+    if (!email || !password) {
+      throw new Error("Email and password are required for registration.");
+    }
+
+    const { data, error } = await supabase.auth.signUp({
+      email: email,
+      password: password,
+    });
+    
+    if (error) {
+      console.error("Supabase auth.signUp error:", error);
+      throw error;
+    }
+
+    return data;
   },
 
+  // Logout function
+  signOutUser: async (accessToken) => {
+    // This function is currently not fully implemented with the JWT, 
+    // but the Express route handles the header check.
+    const { error } = await supabase.auth.signOut(accessToken);
+
+    if (error) {
+      console.error("Supabase signOut error:", error);
+      throw error;
+    }
+    return true;
+  },
+
+  // COURSES (CRUD functions)
   getCourses: async () => {
     const { data, error } = await supabase
       .from('courses')
@@ -51,10 +103,7 @@ export const api = {
   },
 
   getCourseById: async (courseId) => {
-    // FIX: Convert the string parameter (req.params.id) to an integer
     const numericCourseId = parseInt(courseId, 10); 
-    
-    // Check if conversion failed (e.g., if the ID was non-numeric)
     if (isNaN(numericCourseId)) {
         throw new Error("Invalid course ID format.");
     }
@@ -62,7 +111,6 @@ export const api = {
     const { data, error } = await supabase
       .from('courses')
       .select('*')
-      // Use the correctly parsed numeric ID
       .eq('course_id', numericCourseId) 
       .single(); 
 
@@ -100,7 +148,6 @@ export const api = {
   },
 
   deleteCourse: async (courseId) => {
-    // Note: It's good practice to ensure the ID is a number
     const numericCourseId = parseInt(courseId, 10);
     if (isNaN(numericCourseId)) {
         throw new Error("Invalid course ID format.");
@@ -108,23 +155,101 @@ export const api = {
     
     const { error } = await supabase
       .from('courses')
-      .delete() // The delete command
-      .eq('course_id', numericCourseId); // The condition for deletion
+      .delete()
+      .eq('course_id', numericCourseId);
 
     if (error) {
       console.error(`Supabase Error deleting course ${courseId}:`, error);
       throw error;
     }
-    return true; // Return a success indicator
+    return true; 
   }
 };
 
-// Test route to check API status
-app.get("/api/test", (req, res) => {
-  res.json({ status: "API is working!" });
+// ----------------------------------------------------
+// 2. EXPRESS ROUTES (The API Endpoints)
+// ----------------------------------------------------
+
+// FIX: Combined "Login-or-Register" Route
+app.post("/api/auth/login", async (req, res) => {
+  try {
+    const { emailOrUsername, password } = req.body;
+    const email = emailOrUsername; 
+
+    if (!email || !password) {
+      return res.status(400).json({ error: "Email and password are required." });
+    }
+
+    const userExists = await api.userExists(email);
+    let sessionData;
+
+    if (userExists) {
+      // Logic for existing user (SIGN IN)
+      try {
+        sessionData = await api.signInUser(email, password);
+        
+        if (!sessionData || !sessionData.session) {
+          // This should be unreachable if Supabase throws error correctly, but kept for safety
+          return res.status(401).json({ error: "Invalid credentials or user not confirmed." });
+        }
+      } catch (e) {
+        // CATCH 1: Catches specific sign-in failures (e.g., wrong password)
+        console.error("Sign-In Failure:", e.message);
+        return res.status(401).json({ error: e.message || "Invalid credentials." });
+      }
+
+    } else {
+      // Logic for new user (REGISTER)
+      try {
+        // This is where the sign-up policy errors happen (e.g., weak password)
+        sessionData = await api.createUser(email, password);
+        
+        if (!sessionData || !sessionData.session) {
+          // Success: Account created, but requires confirmation
+          return res.status(201).json({ 
+              message: 'Account created! Please check your email to log in.',
+              requiresConfirmation: true
+          });
+        }
+      } catch (e) {
+        // CATCH 2: Catches specific sign-up failures (e.g., policy violation, email already exists)
+        console.error("Sign-Up Failure:", e.message);
+        return res.status(400).json({ error: e.message || "Registration failed due to an authentication policy error." });
+      }
+    }
+
+    // Success! (Login successful OR Registration successful and logged in)
+    return res.json({ 
+      user: sessionData.user, 
+      session: sessionData.session,
+      message: "Authentication successful" 
+    });
+
+  } catch (err) {
+    // This outermost catch now ONLY handles catastrophic server errors (e.g., database connection down)
+    console.error("FATAL Server Error:", err.message);
+    res.status(500).json({ error: "An unexpected server error occurred." });
+  }
 });
 
-// Example: expose getUsers API endpoint
+// Existing /api/auth/register route (Kept for completeness)
+app.post('/api/auth/register', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const created = await api.createUser(email, password);
+    res.status(201).json({ 
+        user: created.user,
+        session: created.session,
+        message: 'Registration successful! Please check your email to confirm.'
+    });
+  } catch (err) {
+    console.error('Error creating user:', err.message);
+    res.status(400).json({ error: err.message });
+  }
+});
+
+
+// Existing: expose getUsers API endpoint
 app.get("/api/users", async (req, res) => {
   try {
     const users = await api.getUsers();
@@ -145,18 +270,13 @@ app.get("/api/courses", async (req, res) => {
 
 app.get("/api/courses/:id", async (req, res) => {
   try {
-    // 1. Get the ID from the URL parameter
     const courseId = req.params.id;
-    
-    // 2. Call the data function
     const course = await api.getCourseById(courseId);
     
     if (!course) {
-      // If Supabase returns null (no matching course)
       return res.status(404).json({ error: "Course not found." });
     }
     
-    // 3. Send the single course object back
     res.json(course);
   } catch (err) {
     console.error(`Error fetching course ${req.params.id}:`, err.message);
@@ -176,12 +296,8 @@ app.post("/api/courses", async (req, res) => {
 
 app.put("/api/courses/:id", async (req, res) => {
   try {
-    const courseId = req.params.id; // Get ID from URL parameter
-    
-    // Call the database function
+    const courseId = req.params.id;
     const updatedCourse = await api.updateCourse(courseId, req.body);
-    
-    // Send the updated course object back
     res.json(updatedCourse);
   } catch (err) {
     console.error(`Error updating course ${req.params.id}:`, err.message);
@@ -191,14 +307,30 @@ app.put("/api/courses/:id", async (req, res) => {
 
 app.delete("/api/courses/:id", async (req, res) => {
   try {
-    const courseId = req.params.id; // Get the ID from the URL parameter
+    const courseId = req.params.id;
     await api.deleteCourse(courseId);
-    
-    // Send a 204 No Content status, which is standard for successful deletions
     res.status(204).send(); 
   } catch (err) {
     console.error(`Error deleting course ${req.params.id}:`, err.message);
     res.status(500).json({ error: "Failed to delete course." });
+  }
+});
+
+// Logout endpoint for token invalidation
+app.post("/api/auth/logout", async (req, res) => {
+  try {
+    const token = req.headers.authorization?.split(' ')[1]; 
+
+    if (!token) {
+      return res.status(400).json({ error: "No token provided." });
+    }
+
+    await api.signOutUser(token);
+    
+    res.status(200).json({ message: "Logout successful." });
+  } catch (err) {
+    console.error(`Error during logout:`, err.message);
+    res.status(500).json({ error: "Failed to sign out." });
   }
 });
 

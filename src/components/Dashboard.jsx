@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate, NavLink } from 'react-router-dom';
 import './Dashboard.css';
 
 const upcomingEvents = [
@@ -8,6 +9,20 @@ const upcomingEvents = [
 ];
 
 const Dashboard = () => {
+  const navigate = useNavigate();
+
+  // Function to clear JWT session and redirect
+  const handleLogout = () => {
+    // Clear session storage keys used for JWT and role
+    localStorage.removeItem('user_session');
+    localStorage.removeItem('user_role');
+    sessionStorage.removeItem('user_session');
+    sessionStorage.removeItem('user_role');
+    
+    // Redirect user back to the login page
+    navigate('/'); 
+  };
+
   return (
     <div className="dashboard-main">
       <header className="dashboard-header">
@@ -15,20 +30,36 @@ const Dashboard = () => {
           <img src="/images/seer_logo.png" alt="Seer Logo" className="logo-image" />
         </div>
         <nav className="dashboard-nav">
-          <a href="/dashboard" style={{textDecoration:'none'}} className="active">DASHBOARD</a>
-          <a href="/settings" style={{textDecoration:'none'}}>SETTINGS</a>
-          <a href="/profile" style={{textDecoration:'none'}}>PROFILE</a>
-          <button className="logout-btn">LOG OUT</button>
+          {/* Use NavLink for routing in the header */}
+          <NavLink to="/dashboard" className={({isActive}) => isActive ? "active" : ""}>DASHBOARD</NavLink>
+          <NavLink to="/settings" style={{textDecoration:'none'}}>SETTINGS</NavLink>
+          <NavLink to="/profile" style={{textDecoration:'none'}}>PROFILE</NavLink>
+          
+          {/* Attach the logout handler to the button */}
+          <button className="logout-btn" onClick={handleLogout}>
+            LOG OUT
+          </button>
         </nav>
       </header>
       <div className="dashboard-content">
         <aside className="sidebar">
           <ul>
-            <li className="sidebar-active"><a href="/dashboard" style={{textDecoration:'none'}}>Dashboard</a></li>
-            <li><a href="/courses" style={{textDecoration:'none'}}>My Courses</a></li>
-            <li><a href="/grades" style={{textDecoration:'none'}}>Grades</a></li>
-            <li><a href="/assignments" style={{textDecoration:'none'}}>Assignments</a></li>
-            <li><a href="/notifications" style={{textDecoration:'none'}}>Notifications</a></li>
+            {/* Use NavLink for routing in the sidebar */}
+            <li className="sidebar-li">
+                <NavLink to="/dashboard" className={({isActive}) => isActive ? "sidebar-active" : ""}>Dashboard</NavLink>
+            </li>
+            <li className="sidebar-li">
+                <NavLink to="/courses" style={{textDecoration:'none'}}>My Courses</NavLink>
+            </li>
+            <li className="sidebar-li">
+                <NavLink to="/grades" style={{textDecoration:'none'}}>Grades</NavLink>
+            </li>
+            <li className="sidebar-li">
+                <NavLink to="/assignments" style={{textDecoration:'none'}}>Assignments</NavLink>
+            </li>
+            <li className="sidebar-li">
+                <NavLink to="/notifications" style={{textDecoration:'none'}}>Notifications</NavLink>
+            </li>
           </ul>
         </aside>
         <section className="main-section">

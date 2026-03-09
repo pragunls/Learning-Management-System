@@ -9,7 +9,44 @@ const LoginPage = () => {
     rememberMe: false
   });
   const [isExpanded, setIsExpanded] = useState(true);
+  const [loginError, setLoginError] = useState(null); 
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+
+  // NEW/UPDATED HELPER: Aggressively clears tokens from storage and calls backend logout
+  const clearSessionAndTokens = async () => {
+    // Attempt to get the current token from storage
+    const sessionString = localStorage.getItem('user_session') || sessionStorage.getItem('user_session');
+    
+    if (sessionString) {
+      try {
+        const session = JSON.parse(sessionString);
+        const accessToken = session.access_token;
+
+        // 1. Invalidate token on the server (MOST IMPORTANT STEP)
+        if (accessToken) {
+          // Send request to your backend's logout endpoint
+          await fetch('/api/auth/logout', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              // We don't need to specify the token in the body, just in the header for the backend to read it
+              'Authorization': `Bearer ${accessToken}` 
+            }
+          });
+        }
+      } catch (error) {
+        // Log the error but proceed with local clear
+        console.warn("Server logout failed, proceeding with local clearance.");
+      }
+    }
+    
+    // 2. Clear storage keys locally (Final guarantee)
+    localStorage.removeItem('user_session');
+    localStorage.removeItem('user_role');
+    sessionStorage.removeItem('user_session');
+    sessionStorage.removeItem('user_role');
+  };
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -19,17 +56,66 @@ const LoginPage = () => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Login form submitted:', formData);
-    // Add your authentication logic here
-    // On successful login, navigate to dashboard
-    navigate('/dashboard');
+    setLoading(true);
+    setLoginError(null);
+
+    // FIX: Execute the aggressive session clear before making the new request
+    await clearSessionAndTokens(); 
+
+    const loginData = {
+      emailOrUsername: formData.emailOrUsername,
+      password: formData.password
+    };
+
+    try {
+      // 1. Call the combined login/register API endpoint (as an unauthenticated user)
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(loginData),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || data.error) {
+        throw new Error(data.error || data.message || 'Authentication failed. Please check your details.');
+      }
+
+      // 2. Handle success or confirmation requirement
+      if (data.requiresConfirmation) {
+          setLoginError(data.message); // Display the "check your email" message
+          return;
+      }
+
+      // 3. CACHING JWT and Role
+      if (data.session && data.session.access_token) {
+        const storage = formData.rememberMe ? localStorage : sessionStorage;
+        storage.setItem('user_session', JSON.stringify(data.session));
+        
+        storage.setItem('user_role', data.user.user_metadata?.role || 'student'); 
+      }
+
+      // 4. Navigate to dashboard
+      navigate('/dashboard');
+
+    } catch (err) {
+      setLoginError(err.message);
+      console.error('Login Error:', err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleGoogleLogin = () => {
     console.log('Google login clicked');
-    // Add Google OAuth logic here
+  };
+
+  const handleRegisterClick = () => {
+    navigate('/register'); 
   };
 
   return (
@@ -40,8 +126,12 @@ const LoginPage = () => {
           <img src="/images/seer_logo.png" alt="Seer Logo" className="logo-image" />
         </div>
         <nav className="nav">
-          <button className="nav-btn register-btn">REGISTER</button>
-          {/* <button className="nav-btn signin-btn">SIGN IN</button> */}
+          <button 
+            className="nav-btn register-btn" 
+            onClick={handleRegisterClick}
+          >
+            REGISTER
+          </button>
         </nav>
       </header>
 
@@ -73,6 +163,10 @@ const LoginPage = () => {
             {/* Login Form */}
             {isExpanded && (
               <form className="login-form" onSubmit={handleSubmit}>
+                
+                {/* Display Error Message */}
+                {loginError && <p className="error-message">{loginError}</p>} 
+                
                 <div className="form-group">
                   <label htmlFor="emailOrUsername">Email or Username</label>
                   <input
@@ -113,8 +207,8 @@ const LoginPage = () => {
                   </a>
                 </div>
 
-                <button type="submit" className="login-btn">
-                  LOGIN
+                <button type="submit" className="login-btn" disabled={loading}>
+                  {loading ? 'LOGGING IN...' : 'LOGIN'}
                 </button>
               </form>
             )}
