@@ -33,9 +33,8 @@ export const api = {
   },
   
   userExists: async (email) => {
-    // Removed perPage: 1 to ensure the API doesn't prematurely bail out or use a restricted cache.
     const { data, error } = await supabase.auth.admin.listUsers({
-      email: email // Keep the email filter
+      email: email
     });
 
     if (error) {
@@ -43,19 +42,14 @@ export const api = {
       throw error;
     }
 
-    // This robust check ensures we rely on the returned list content, not just array size.
     if (!data.users) {
         return false;
     }
     
-    // Check if ANY user in the returned list matches the target email (case-insensitive check).
     const exists = data.users.some(user => 
       user.email && user.email.toLowerCase() === email.toLowerCase()
     );
     
-    // Console log for debugging:
-    console.log(`[AUTH CHECK] Email: ${email} | Found: ${exists} | Total Users Found by Filter: ${data.users.length}`);
-
     return exists; 
 },
   
