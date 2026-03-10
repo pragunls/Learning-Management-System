@@ -46,9 +46,7 @@ export const api = {
         return false;
     }
     
-    const exists = data.users.some(user => 
-      user.email && user.email.toLowerCase() === email.toLowerCase()
-    );
+    const exists = data.users.some(user => user.email && user.email.toLowerCase() === email.toLowerCase());
     
     return exists; 
 },
