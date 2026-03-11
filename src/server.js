@@ -15,11 +15,9 @@ export const supabase = createClient(supabaseUrl, supabaseKey);
 const app = express();
 app.use(express.json());
 
-// ----------------------------------------------------
-// 1. DATA ACCESS LAYER (The 'api' Object)
-// ----------------------------------------------------
+
 export const api = {
-  // USERS
+
   getUsers: async() => {
     const {data, error} = await supabase.auth.admin.listUsers()
     if (error) throw error;
@@ -48,7 +46,8 @@ export const api = {
     
     const exists = data.users.some(user => user.email && user.email.toLowerCase() === email.toLowerCase());
     
-    return exists; 
+    return exists;
+    
 },
   
   // Sign-in function
