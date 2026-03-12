@@ -1,6 +1,6 @@
-const { supabase } = require('../db');
+import { supabase } from '../db.js';
 
-const getCourses = async (req, res) => {
+export const getCourses = async (req, res) => {
   try {
     const { data, error } = await supabase.from('courses').select('*');
     if (error) {
@@ -12,7 +12,7 @@ const getCourses = async (req, res) => {
   }
 };
 
-const getCourseById = async (req, res) => {
+export const getCourseById = async (req, res) => {
   try {
     const { id } = req.params;
     const { data, error } = await supabase.from('courses').select('*').eq('course_id', id).single();
@@ -25,7 +25,7 @@ const getCourseById = async (req, res) => {
   }
 };
 
-const createCourse = async (req, res) => {
+export const createCourse = async (req, res) => {
   try {
     const { body } = req;
     const { data, error } = await supabase.from('courses').insert([body]).select();
@@ -38,7 +38,7 @@ const createCourse = async (req, res) => {
   }
 };
 
-const updateCourse = async (req, res) => {
+export const updateCourse = async (req, res) => {
   try {
     const { id } = req.params;
     const { body } = req;
@@ -52,7 +52,7 @@ const updateCourse = async (req, res) => {
   }
 };
 
-const deleteCourse = async (req, res) => {
+export const deleteCourse = async (req, res) => {
   try {
     const { id } = req.params;
     const { error } = await supabase.from('courses').delete().eq('course_id', id);
@@ -63,12 +63,4 @@ const deleteCourse = async (req, res) => {
   } catch (error) {
     res.status(500).json({ error: 'Internal Server Error' });
   }
-};
-
-module.exports = {
-  getCourses,
-  getCourseById,
-  createCourse,
-  updateCourse,
-  deleteCourse,
 };

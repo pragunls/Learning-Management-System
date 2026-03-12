@@ -1,5 +1,5 @@
-const express = require('express');
-const { getCourses, getCourseById, createCourse, updateCourse, deleteCourse } = require('../controllers/courses');
+import express from 'express';
+import { getCourses, getCourseById, createCourse, updateCourse, deleteCourse } from '../controllers/courses.js';
 
 const router = express.Router();
 
@@ -9,4 +9,4 @@ router.post('/', createCourse);
 router.put('/:id', updateCourse);
 router.delete('/:id', deleteCourse);
 
-module.exports = router;
+export default router;

@@ -1,6 +1,6 @@
-const { supabase } = require('../db');
+import { supabase } from '../db.js';
 
-const login = async (req, res) => {
+export const login = async (req, res) => {
   try {
     const { email, password } = req.body;
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -12,11 +12,11 @@ const login = async (req, res) => {
     }
     res.json(data);
   } catch (error) {
-    res.status(500).json({ error: 'Internal Server Error' });
+    res.status(500).json({ error: error.message || 'Internal Server Error' });
   }
 };
 
-const register = async (req, res) => {
+export const register = async (req, res) => {
   try {
     const { email, password } = req.body;
     const { data, error } = await supabase.auth.signUp({
@@ -32,7 +32,7 @@ const register = async (req, res) => {
   }
 };
 
-const logout = async (req, res) => {
+export const logout = async (req, res) => {
   try {
     const { error } = await supabase.auth.signOut();
     if (error) {
@@ -40,12 +40,6 @@ const logout = async (req, res) => {
     }
     res.status(204).send();
   } catch (error) {
-    res.status(500).json({ error: 'Internal Server Error' });
+    res.status(500).json({ error: error.message });
   }
-};
-
-module.exports = {
-  login,
-  register,
-  logout,
 };

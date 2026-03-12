@@ -1,4 +1,4 @@
-const { supabase } = require('../db');
+import { supabase } from '../db.js';
 
 const authMiddleware = async (req, res, next) => {
   const token = req.headers.authorization?.split(' ')[1];
@@ -17,4 +17,4 @@ const authMiddleware = async (req, res, next) => {
   next();
 };
 
-module.exports = authMiddleware;
+export default authMiddleware;
