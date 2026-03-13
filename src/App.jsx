@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import LoginPage from './components/LoginPage';
 import Dashboard from './components/Dashboard';
 import Courses from './components/Courses';
@@ -9,10 +9,13 @@ export default function App() {
     <Router>
       <div className="bg-under-header">
         <Routes>
-          <Route path="/" element={<LoginPage />} />
+          <Route path="/login" element={<LoginPage />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/courses" element={<Courses />} /> 
           <Route path="/courses/:courseId" element={<CourseView />} /> 
+
+          <Route path="*" element={<Navigate to="/login" />} />
+          
           
         </Routes>
       </div>
