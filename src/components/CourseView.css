@@ -14,7 +14,7 @@
 }
 
 .course-header h1 {
-  color: #2be2c2; /* Accent color for the title */
+  color: #f06c2c; /* Updated to orange */
   font-size: 2.5rem;
   margin-bottom: 0.5rem;
 }
@@ -117,18 +117,18 @@
 }
 
 .video-list-item.active {
-  background-color: #2be2c2; /* Active state background */
-  color: #111; /* Dark text for contrast */
+  background-color: #5cb85c; /* Updated to green */
+  color: #fff; /* White text for contrast */
   font-weight: bold;
 }
 
 .video-list-item.active .video-index,
 .video-list-item.active .video-title {
-  color: #111;
+  color: #fff;
 }
 
 .video-index {
-  color: #2be2c2;
+  color: #f06c2c; /* Updated to orange */
   font-weight: bold;
   min-width: 25px; /* Ensures alignment */
 }

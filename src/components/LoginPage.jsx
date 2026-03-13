@@ -35,9 +35,9 @@ const LoginPage = () => {
             }
           });
         }
-      } catch (error) {
+      } catch (logoutError) {
         // Log the error but proceed with local clear
-        console.warn("Server logout failed, proceeding with local clearance.");
+        console.warn("Server logout failed, proceeding with local clearance:", logoutError.message);
       }
     }
     
@@ -79,7 +79,14 @@ const LoginPage = () => {
         body: JSON.stringify(loginData),
       });
 
-      const data = await response.json();
+      let data;
+      try {
+        const textResponse = await response.text();
+        data = textResponse ? JSON.parse(textResponse) : {};
+      } catch (parseError) {
+        console.error('Failed to parse server response:', parseError);
+        throw new Error('Invalid response from server. Please try again.');
+      }
 
       if (!response.ok || data.error) {
         throw new Error(data.error || data.message || 'Authentication failed. Please check your details.');

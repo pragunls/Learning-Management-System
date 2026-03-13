@@ -221,7 +221,6 @@ app.post("/api/auth/login", async (req, res) => {
       }
     }
 
-    // Success! (Login successful OR Registration successful and logged in)
     return res.json({ 
       user: sessionData.user, 
       session: sessionData.session,
@@ -229,7 +228,6 @@ app.post("/api/auth/login", async (req, res) => {
     });
 
   } catch (err) {
-    // This outermost catch now ONLY handles catastrophic server errors (e.g., database connection down)
     console.error("FATAL Server Error:", err.message);
     res.status(500).json({ error: "An unexpected server error occurred." });
   }

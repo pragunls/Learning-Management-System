@@ -38,7 +38,18 @@ const CourseView = () => {
         setLoading(true);
         setError(null);
 
-        const response = await fetch(`/api/courses/${courseId}`); 
+        const sessionString = localStorage.getItem('user_session') || sessionStorage.getItem('user_session');
+        if (!sessionString) {
+            throw new Error("User session not found.");
+        }
+        const session = JSON.parse(sessionString);
+        const accessToken = session.access_token;
+
+        const response = await fetch(`/api/courses/${courseId}`, {
+            headers: {
+                'Authorization': `Bearer ${accessToken}`
+            }
+        });
         
         if (!response.ok) {
             throw new Error(`Course fetch failed: Status ${response.status}`);
