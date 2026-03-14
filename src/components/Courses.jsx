@@ -35,7 +35,18 @@ const Courses = () => {
 
   const fetchCourses = useCallback(async () => {
     try {
-      const response = await fetch('/api/courses');
+        const sessionString = localStorage.getItem('user_session') || sessionStorage.getItem('user_session');
+        if (!sessionString) {
+            throw new Error("User session not found.");
+        }
+        const session = JSON.parse(sessionString);
+        const accessToken = session.access_token;
+
+        const response = await fetch('/api/courses', {
+            headers: {
+                'Authorization': `Bearer ${accessToken}`
+            }
+        });
       if (!response.ok) throw new Error('Failed to load courses');
       const data = await response.json();
       setCourses(data);
@@ -86,6 +97,14 @@ const Courses = () => {
         return;
     }
     
+    const sessionString = localStorage.getItem('user_session') || sessionStorage.getItem('user_session');
+    if (!sessionString) {
+        setError("User session not found.");
+        return;
+    }
+    const session = JSON.parse(sessionString);
+    const accessToken = session.access_token;
+
     const courseToSave = editingCourse || newCourse;
     courseToSave.youtubeLinks = courseToSave.youtubeLinks.filter(link => link.url && link.url.trim() !== '');
 
@@ -99,7 +118,7 @@ const Courses = () => {
       if (editingCourse) {
         response = await fetch(`/api/courses/${editingCourse.course_id}`, { 
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${accessToken}` },
           body: JSON.stringify(courseToSave),
         });
 
@@ -108,7 +127,7 @@ const Courses = () => {
       } else {
         response = await fetch('/api/courses', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${accessToken}` },
           body: JSON.stringify(courseToSave),
         });
 
@@ -131,9 +150,20 @@ const Courses = () => {
         return;
     }
     
+    const sessionString = localStorage.getItem('user_session') || sessionStorage.getItem('user_session');
+    if (!sessionString) {
+        setError("User session not found.");
+        return;
+    }
+    const session = JSON.parse(sessionString);
+    const accessToken = session.access_token;
+
     try {
       const response = await fetch(`/api/courses/${courseId}`, { 
         method: 'DELETE',
+        headers: {
+            'Authorization': `Bearer ${accessToken}`
+        }
       });
       if (!response.ok) throw new Error('Failed to delete course');
       
