@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import dotenv from "dotenv";
 import express from "express";
+// import jwt from 'jsonwebtoken';
 
 const env = dotenv.config().parsed || {}
 const supabaseUrl = env.SUPABASE_URL;
@@ -14,6 +15,44 @@ if (!supabaseUrl || !supabaseKey) {
 export const supabase = createClient(supabaseUrl, supabaseKey);
 const app = express();
 app.use(express.json());
+
+
+// const verifyToken = (requiredRole) => (req, res, next) => {
+//     // 1. Check for token in header
+//     const authHeader = req.headers.authorization;
+//     if (!authHeader || !authHeader.startsWith('Bearer ')) {
+//         return res.status(401).json({ error: 'Authentication required: Token missing or improperly formatted.' });
+//     }
+
+//     const token = authHeader.split(' ')[1];
+
+//     try {
+//         // 2. Decode and verify the token using your Supabase public key
+//         // Note: Supabase JWTs are signed with a key that is often the public ANONYMOUS key
+//         const decoded = jwt.verify(token, supabaseKey); // Use your loaded supabaseKey
+
+//         // 3. Attach user data to the request object
+//         req.user = {
+//             id: decoded.sub, // Supabase user ID (UUID)
+//             // Extract the role from the token payload (user_metadata)
+//             role: decoded.user_metadata?.role || 'student' 
+//         };
+
+//         // 4. Check Authorization (if a role is required)
+//         if (requiredRole && req.user.role !== requiredRole && !requiredRole.includes(req.user.role)) {
+//             // Check if the user's role is in the list of required roles
+//             const rolesArray = Array.isArray(requiredRole) ? requiredRole : [requiredRole];
+//             if (!rolesArray.includes(req.user.role)) {
+//                  return res.status(403).json({ error: `Forbidden: Access requires role ${rolesArray.join(' or ')}.` });
+//             }
+//         }
+
+//         next(); // Proceed to the route handler
+//     } catch (err) {
+//         // Handle expired or invalid signatures
+//         return res.status(401).json({ error: 'Invalid or expired token.' });
+//     }
+// };
 
 
 export const api = {
