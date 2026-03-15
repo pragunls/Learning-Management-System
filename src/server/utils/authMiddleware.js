@@ -14,7 +14,17 @@ const authMiddleware = async (req, res, next) => {
             return res.status(401).json({ error: "Invalid token." });
         }
 
-        req.user = user;
+        const { data: userData, error: userError } = await supabase
+            .from('users')
+            .select('role')
+            .eq('id', user.id)
+            .single();
+
+        if (userError) {
+            return res.status(500).json({ error: "Error retrieving user data." });
+        }
+
+        req.user = { ...user, role: userData.role };
         next();
     } catch (error) {
         res.status(500).json({ error: "An unexpected server error occurred." });

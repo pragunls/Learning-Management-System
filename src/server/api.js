@@ -2,113 +2,112 @@ import { supabase } from "./config/supabaseClient.js";
 
 export const api = {
 
-  getUsers: async() => {
-    const {data, error} = await supabase.auth.admin.listUsers()
+  // USER & AUTH FUNCTIONS
+  getUsers: async () => {
+    const { data, error } = await supabase.auth.admin.listUsers();
     if (error) throw error;
     return data;
   },
 
-  getUserById: async (user_id) => {
-    const { data, error } = await supabase.auth.admin.getUserById(user_id)
+  getUserById: async (userId) => {
+    const { data, error } = await supabase.auth.admin.getUserById(userId);
     if (error) throw error;
     return data;
   },
-  
-  userExists: async (email) => {
-    const { data, error } = await supabase.auth.admin.listUsers({
-      email: email
-    });
 
-    if (error) {
-      console.error("Supabase Admin listUsers error:", error);
-      throw error;
-    }
-
-    if (!data.users) {
-        return false;
-    }
-    
-    const exists = data.users.some(user => user.email && user.email.toLowerCase() === email.toLowerCase());
-    
-    return exists;
-    
-},
-  
-  // Sign-in function
   signInUser: async (email, password) => {
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email,
-      password: password
-    });
-
-    if (error) {
-      throw error;
-    }
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
     return data;
   },
-  
-  // CreateUser function for new users
+
   createUser: async (email, password) => {
-    if (!email || !password) {
-      throw new Error("Email and password are required for registration.");
-    }
-
-    const { data, error } = await supabase.auth.signUp({
-      email: email,
-      password: password,
-    });
-    
-    if (error) {
-      console.error("Supabase auth.signUp error:", error);
-      throw error;
-    }
-
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    if (error) throw error;
     return data;
   },
 
-  // Logout function
-  signOutUser: async (accessToken) => {
-    // This function is currently not fully implemented with the JWT, 
-    // but the Express route handles the header check.
-    const { error } = await supabase.auth.signOut(accessToken);
-
-    if (error) {
-      console.error("Supabase signOut error:", error);
-      throw error;
-    }
+  signOutUser: async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
     return true;
   },
-
-  // COURSES (CRUD functions)
-  getCourses: async () => {
+  
+  // New function to get a user's profile (including their role)
+  getUserProfile: async (userId) => {
     const { data, error } = await supabase
-      .from('courses')
-      .select('*'); 
-      
+      .from('profile')
+      .select('user_role')
+      .eq('user_id', userId)
+      .single();
     if (error) throw error;
     return data;
   },
 
-  getCourseById: async (courseId) => {
-    const numericCourseId = parseInt(courseId, 10); 
-    if (isNaN(numericCourseId)) {
-        throw new Error("Invalid course ID format.");
-    }
-    
+
+  // COURSES (CRUD functions)
+  
+  // Gets all courses, regardless of instructor (for superadmins)
+  getAllCourses: async () => { 
+    const { data, error } = await supabase
+      .from('courses')
+      .select('*');
+    if (error) throw error;
+    return data;
+  },
+
+  // Gets courses where the instructor email matches
+  getCoursesByInstructor: async (instructorEmail) => {
     const { data, error } = await supabase
       .from('courses')
       .select('*')
-      .eq('course_id', numericCourseId) 
-      .single(); 
+      .eq('instructor', instructorEmail);
+    if (error) throw error;
+    return data;
+  },
 
+  // Gets courses a student is enrolled in
+  getEnrolledCourses: async (userId) => {
+    // 1. Get the list of course_ids the user is enrolled in from user_courses
+    const { data: userCourses, error: userCoursesError } = await supabase
+      .from('user_courses')
+      .select('course_id')
+      .eq('user_id', userId);
+
+    if (userCoursesError) throw userCoursesError;
+    if (!userCourses || userCourses.length === 0) return [];
+
+    // 2. Extract just the course IDs into an array
+    const courseIds = userCourses.map(uc => uc.course_id);
+
+    // 3. Fetch all courses whose IDs are in that array
+    const { data: courses, error: coursesError } = await supabase
+      .from('courses')
+      .select('*')
+      .in('course_id', courseIds);
+
+    if (coursesError) throw coursesError;
+    return courses;
+  },
+
+  getCourseById: async (courseId) => {
+    const { data, error } = await supabase
+      .from('courses')
+      .select('*')
+      .eq('course_id', courseId)
+      .single(); 
     if (error) throw error;
     return data;
   }, 
 
-  createCourse: async (courseData) => {
+  // Creates a new course, setting the instructor field from the user object
+  createCourse: async (courseData, user) => {
     const { data, error } = await supabase
       .from('courses')
-      .insert([courseData])
+      .insert([{ 
+        ...courseData, 
+        instructor: user.email // Set instructor email directly
+      }])
       .select();
       
     if (error) throw error;
@@ -116,39 +115,40 @@ export const api = {
   },
 
   updateCourse: async (courseId, updates) => {
-    const numericCourseId = parseInt(courseId, 10);
-    if (isNaN(numericCourseId)) {
-        throw new Error("Invalid course ID format.");
-    }
-    
     const { data, error } = await supabase
       .from('courses')
       .update(updates)
-      .eq('course_id', numericCourseId)
+      .eq('course_id', courseId)
       .select();
       
-    if (error) {
-        console.error(`Supabase Error updating course ${courseId}:`, error);
-        throw error;
-    }
+    if (error) throw error;
     return data[0];
   },
 
+  // Deletes a course and all associated student enrollments
   deleteCourse: async (courseId) => {
-    const numericCourseId = parseInt(courseId, 10);
-    if (isNaN(numericCourseId)) {
-        throw new Error("Invalid course ID format.");
-    }
+    // 1. Delete all enrollment records for this course from user_courses
+    const { error: enrollError } = await supabase
+      .from('user_courses')
+      .delete()
+      .eq('course_id', courseId);
     
-    const { error } = await supabase
+    if (enrollError) {
+      console.error(`Error deleting enrollments for course ${courseId}:`, enrollError);
+      throw enrollError;
+    }
+
+    // 2. Delete the course itself from the courses table
+    const { error: courseError } = await supabase
       .from('courses')
       .delete()
-      .eq('course_id', numericCourseId);
+      .eq('course_id', courseId);
 
-    if (error) {
-      console.error(`Supabase Error deleting course ${courseId}:`, error);
-      throw error;
+    if (courseError) {
+      console.error(`Error deleting course ${courseId}:`, courseError);
+      throw courseError;
     }
+    
     return true; 
   }
 };

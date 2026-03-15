@@ -1,18 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import './Courses.css';
-
-
-// NOTE: Placeholder for the actual useAuth hook. 
-// When integrating, ensure you replace this with the actual import:
-// import { useAuth } from '../context/AuthContext';
-const useAuth = () => ({
-  // You can manually set the role here for frontend development testing:
-  // e.g., userRole: 'student', userRole: 'teacher', or userRole: 'superadmin'
-  userRole: 'teacher', 
-  isAuthenticated: true, 
-  hasAccess: (roles) => roles.includes('teacher') || roles.includes('superadmin')
-});
+import { useAuth } from '../AuthContext';
 
 
 const Courses = () => {
@@ -27,7 +16,6 @@ const Courses = () => {
   const [newCourse, setNewCourse] = useState({
     title: '',
     description: '',
-    instructor: '',
     youtubeLinks: [{ title: '', url: '' }] 
   });
   const [editingCourse, setEditingCourse] = useState(null);
@@ -108,8 +96,8 @@ const Courses = () => {
     const courseToSave = editingCourse || newCourse;
     courseToSave.youtubeLinks = courseToSave.youtubeLinks.filter(link => link.url && link.url.trim() !== '');
 
-    if (!courseToSave.title || !courseToSave.description || !courseToSave.instructor) {
-      setError('Course Title, Description, and Instructor are required.');
+    if (!courseToSave.title || !courseToSave.description) {
+      setError('Course Title and Description are required.');
       return;
     }
     
@@ -135,7 +123,7 @@ const Courses = () => {
         await fetchCourses();
       }
       
-      setNewCourse({ title: '', description: '', instructor: '', youtubeLinks: [{ title: '', url: '' }] }); 
+      setNewCourse({ title: '', description: '', youtubeLinks: [{ title: '', url: '' }] }); 
       setEditingCourse(null);
       setError('');
     } catch (err) {
@@ -193,7 +181,7 @@ const Courses = () => {
 
   const cancelEdit = () => {
     setEditingCourse(null);
-    setNewCourse({ title: '', description: 't', instructor: '', youtubeLinks: [{ title: '', url: '' }] });
+    setNewCourse({ title: '', description: 't', youtubeLinks: [{ title: '', url: '' }] });
     setError('');
   };
 
@@ -243,13 +231,6 @@ const Courses = () => {
                       name="description"
                       placeholder="Course Description"
                       value={currentCourseState.description}
-                      onChange={handleInputChange}
-                    />
-                    <input
-                      type="text"
-                      name="instructor"
-                      placeholder="Instructor"
-                      value={currentCourseState.instructor}
                       onChange={handleInputChange}
                     />
                     <div className="youtube-links-section">
