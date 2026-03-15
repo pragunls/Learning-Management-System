@@ -4,6 +4,7 @@ import Dashboard from './components/Dashboard';
 import Courses from './components/Courses';
 import CourseView from './components/CourseView.jsx';
 import { AuthProvider } from './AuthContext';
+import PrivateRoute from './components/PrivateRoute';
 
 export default function App() {
   return (
@@ -12,12 +13,15 @@ export default function App() {
         <div className="bg-under-header">
           <Routes>
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/courses" element={<Courses />} /> 
-            <Route path="/courses/:courseId" element={<CourseView />} /> 
+
+            {/* Protected Routes */}
+            <Route element={<PrivateRoute />}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/courses" element={<Courses />} /> 
+              <Route path="/courses/:courseId" element={<CourseView />} /> 
+            </Route>
 
             <Route path="*" element={<Navigate to="/login" />} />
-            
             
           </Routes>
         </div>
