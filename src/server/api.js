@@ -33,7 +33,6 @@ export const api = {
     return true;
   },
   
-  // New function to get a user's profile (including their role)
   getUserProfile: async (userId) => {
     const { data, error } = await supabase
       .from('profile')
@@ -42,6 +41,19 @@ export const api = {
       .single();
     if (error) throw error;
     return data;
+  },
+
+  verifyToken: async (req) => {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        throw new Error('Missing or invalid Authorization header');
+    }
+    const token = authHeader.split(' ')[1];
+    const { data, error } = await supabase.auth.getUser(token);
+    if (error) {
+        throw new Error('Invalid token: ' + error.message);
+    }
+    return data.user;
   },
 
 

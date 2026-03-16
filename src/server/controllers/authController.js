@@ -1,5 +1,4 @@
 import { api } from "../api.js";
-import { supabase } from "../config/supabaseClient.js";
 
 // Combined "Login-or-Register" Route
 export const loginOrRegister = async (req, res) => {
@@ -20,11 +19,9 @@ export const loginOrRegister = async (req, res) => {
         sessionData = await api.signInUser(email, password);
         
         if (!sessionData || !sessionData.session) {
-          // This should be unreachable if Supabase throws error correctly, but kept for safety
           return res.status(401).json({ error: "Invalid credentials or user not confirmed." });
         }
       } catch (e) {
-        // CATCH 1: Catches specific sign-in failures (e.g., wrong password)
         console.error("Sign-In Failure:", e.message);
         return res.status(401).json({ error: e.message || "Invalid credentials." });
       }
@@ -32,24 +29,35 @@ export const loginOrRegister = async (req, res) => {
     } else {
       // Logic for new user (REGISTER)
       try {
-        // This is where the sign-up policy errors happen (e.g., weak password)
         sessionData = await api.createUser(email, password);
         
         if (!sessionData || !sessionData.session) {
-          // Success: Account created, but requires confirmation
           return res.status(201).json({ 
               message: 'Account created! Please check your email to log in.',
               requiresConfirmation: true
           });
         }
       } catch (e) {
-        // CATCH 2: Catches specific sign-up failures (e.g., policy violation, email already exists)
         console.error("Sign-Up Failure:", e.message);
         return res.status(400).json({ error: e.message || "Registration failed due to an authentication policy error." });
       }
     }
 
-    // Success! (Login successful OR Registration successful and logged in)
+    // --- THIS IS THE FIX ---
+    // If authentication was successful, fetch the user's role and add it to the user object
+    if (sessionData && sessionData.user) {
+        try {
+            const profile = await api.getUserProfile(sessionData.user.id);
+            // Use the consistent property name 'role'
+            log
+            sessionData.user.role = profile?.user_role || 'student';
+        } catch (profileError) {
+            console.error(`Error fetching profile for user ${sessionData.user.id}:`, profileError.message);
+            sessionData.user.role = 'student'; // Default role on error
+        }
+    }
+
+    // Success! The user object now contains the correct 'role' property.
     return res.json({ 
       user: sessionData.user, 
       session: sessionData.session,
@@ -57,7 +65,6 @@ export const loginOrRegister = async (req, res) => {
     });
 
   } catch (err) {
-    // This outermost catch now ONLY handles catastrophic server errors (e.g., database connection down)
     console.error("FATAL Server Error:", err.message);
     res.status(500).json({ error: "An unexpected server error occurred." });
   }

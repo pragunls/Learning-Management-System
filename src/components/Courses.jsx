@@ -2,39 +2,23 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import './Courses.css';
 import { useAuth } from '../AuthContext';
-
+import { getAuthHeader } from '../utils/auth.js'; // --- IMPORT THE NEW HELPER ---
 
 const Courses = () => {
-  // Use the useAuth hook to get user role and access checker
   const { hasAccess } = useAuth();
-  
-  // Define which roles can manage courses (Teacher or Superadmin)
   const canManageCourses = hasAccess(['teacher', 'superadmin']);
   
   const [courses, setCourses] = useState([]); 
-
-  const [newCourse, setNewCourse] = useState({
-    title: '',
-    description: '',
-    youtubeLinks: [{ title: '', url: '' }] 
-  });
+  const [newCourse, setNewCourse] = useState({ title: '', description: '', youtubeLinks: [{ title: '', url: '' }] });
   const [editingCourse, setEditingCourse] = useState(null);
   const [error, setError] = useState('');
 
+  // --- REFACTORED TO USE getAuthHeader ---
   const fetchCourses = useCallback(async () => {
     try {
-        const sessionString = localStorage.getItem('user_session') || sessionStorage.getItem('user_session');
-        if (!sessionString) {
-            throw new Error("User session not found.");
-        }
-        const session = JSON.parse(sessionString);
-        const accessToken = session.access_token;
-
-        const response = await fetch('/api/courses', {
-            headers: {
-                'Authorization': `Bearer ${accessToken}`
-            }
-        });
+      const response = await fetch('/api/courses', { 
+        headers: getAuthHeader() 
+      });
       if (!response.ok) throw new Error('Failed to load courses');
       const data = await response.json();
       setCourses(data);
@@ -76,23 +60,15 @@ const Courses = () => {
     setter({ ...currentCourse, youtubeLinks: updatedLinks });
   };
 
+  // --- REFACTORED TO USE getAuthHeader ---
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    // Authorization Check: Prevent submission if role is not authorized
     if (!canManageCourses) {
-        setError('You do not have permission to manage courses.');
-        return;
+      setError('You do not have permission to manage courses.');
+      return;
     }
     
-    const sessionString = localStorage.getItem('user_session') || sessionStorage.getItem('user_session');
-    if (!sessionString) {
-        setError("User session not found.");
-        return;
-    }
-    const session = JSON.parse(sessionString);
-    const accessToken = session.access_token;
-
     const courseToSave = editingCourse || newCourse;
     courseToSave.youtubeLinks = courseToSave.youtubeLinks.filter(link => link.url && link.url.trim() !== '');
 
@@ -102,27 +78,28 @@ const Courses = () => {
     }
     
     try {
+      const headers = { 'Content-Type': 'application/json', ...getAuthHeader() };
       let response;
+
       if (editingCourse) {
         response = await fetch(`/api/courses/${editingCourse.course_id}`, { 
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${accessToken}` },
+          headers: headers,
           body: JSON.stringify(courseToSave),
         });
 
         if (!response.ok) throw new Error('Failed to update course');
-        await fetchCourses(); 
       } else {
         response = await fetch('/api/courses', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${accessToken}` },
+          headers: headers,
           body: JSON.stringify(courseToSave),
         });
 
         if (!response.ok) throw new Error('Failed to add course');
-        await fetchCourses();
       }
       
+      await fetchCourses();
       setNewCourse({ title: '', description: '', youtubeLinks: [{ title: '', url: '' }] }); 
       setEditingCourse(null);
       setError('');
@@ -131,32 +108,21 @@ const Courses = () => {
     }
   };
 
+  // --- REFACTORED TO USE getAuthHeader ---
   const handleDelete = async (courseId) => { 
-    // Authorization Check
     if (!canManageCourses) {
-        setError('You do not have permission to delete courses.');
-        return;
+      setError('You do not have permission to delete courses.');
+      return;
     }
-    
-    const sessionString = localStorage.getItem('user_session') || sessionStorage.getItem('user_session');
-    if (!sessionString) {
-        setError("User session not found.");
-        return;
-    }
-    const session = JSON.parse(sessionString);
-    const accessToken = session.access_token;
 
     try {
       const response = await fetch(`/api/courses/${courseId}`, { 
         method: 'DELETE',
-        headers: {
-            'Authorization': `Bearer ${accessToken}`
-        }
+        headers: getAuthHeader(),
       });
       if (!response.ok) throw new Error('Failed to delete course');
       
       await fetchCourses(); 
-      
       setError('');
     } catch (err) {
       setError('Failed to delete course');
@@ -164,7 +130,6 @@ const Courses = () => {
   };
 
   const handleEdit = (course) => {
-    // Authorization Check
     if (!canManageCourses) {
         setError('You do not have permission to edit courses.');
         return;
@@ -213,7 +178,6 @@ const Courses = () => {
         </aside>
         <section className="main-section">
           
-          {/* RBAC: Conditionally render the management form */}
           {canManageCourses && (
             <>
                 <h2>{editingCourse ? 'Edit Course' : 'Add New Course'}</h2>
@@ -242,7 +206,6 @@ const Courses = () => {
                           <div className="index-container"><label className="link-index">{index + 1}.</label></div>
                           
                           <div className="video-inputs-group">
-                            {/* Title Input Field */}
                             <input
                               type="text"
                               className="youtube-link-title-input" 
@@ -251,7 +214,6 @@ const Courses = () => {
                               onChange={(e) => handleLinkFieldChange(index, 'title', e.target.value)}
                             />
                             
-                            {/* URL Input Field */}
                             <input
                               type="url"
                               className="youtube-link-input"
@@ -280,7 +242,6 @@ const Courses = () => {
             </>
           )}
           
-          {/* Fallback error if the form submission failed (visible to all, even if form is hidden) */}
           {!canManageCourses && error && <p className="error-message">{error}</p>}
           
           <h2>Course List</h2>
@@ -290,7 +251,7 @@ const Courses = () => {
             ) : (
               courses.map((course) => (
                 <Link 
-                  to={`/courses/${course.course_id}`} // Sets the destination URL
+                  to={`/courses/${course.course_id}`} 
                   key={course.course_id} 
                   className="course-card-link" 
                 >
@@ -299,7 +260,6 @@ const Courses = () => {
                     <p style={{ marginBottom: '1rem' }}>{course.description}</p>
                     <p>Instructor: {course.instructor}</p>
                     <div className="course-actions">
-                      {/* RBAC: Conditionally render buttons */}
                       {canManageCourses && (
                         <>
                           <button 

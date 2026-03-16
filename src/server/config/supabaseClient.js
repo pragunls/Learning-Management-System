@@ -3,7 +3,7 @@ import dotenv from "dotenv";
 
 const env = dotenv.config().parsed || {}
 const supabaseUrl = env.SUPABASE_URL;
-const supabaseKey = env.SUPABASE_KEY;
+const supabaseKey = env.SUPABASE_SERVICE_ROLE_KEY;
 
 
 if (!supabaseUrl || !supabaseKey) {

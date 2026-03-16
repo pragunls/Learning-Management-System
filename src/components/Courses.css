@@ -57,8 +57,8 @@ html, body {
 }
 
 .form-buttons button {
-  background: #2be2c2;
-  color: #222;
+  background: #1a3a69; /* Updated to dark blue */
+  color: #fff;
   border: none;
   padding: 0.8rem 1.5rem;
   border-radius: 6px;
@@ -68,7 +68,7 @@ html, body {
 }
 
 .form-buttons button:hover {
-  background: #26c1a3;
+  background: #16325a; /* Darker blue */
 }
 
 /* --- YouTube Links Section Styles --- */
@@ -125,7 +125,7 @@ html, body {
 }
 
 .link-index {
-  color: #2be2c2; 
+  color: #f06c2c; /* Updated to orange */ 
   font-weight: bold; 
   font-size: 1.1rem;
   margin-right: 0.5rem; 
@@ -143,8 +143,8 @@ html, body {
 .add-link-btn,
 .remove-link-btn {
   /* Square button size and centering */
-  background: #2be2c2;
-  color: #222;
+  background: #5cb85c; /* Updated to green */
+  color: #fff;
   border: none;
   border-radius: 6px;
   font-weight: bold;
@@ -178,7 +178,7 @@ html, body {
 }
 
 .add-link-btn:hover {
-  background: #26c1a3;
+  background: #4a9d4a; /* Darker green */
 }
 
 .remove-link-btn {
@@ -200,7 +200,7 @@ html, body {
 
 .course-card {
   background-color: #181818;
-  border: 3px solid #777;
+  border: 3px solid #1a3a69; /* Updated to dark blue */
   border-radius: 12px;
   padding: 1.5rem;
   display: flex;
@@ -208,18 +208,18 @@ html, body {
   justify-content: space-between;
   transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
   cursor: pointer;
-  box-shadow: 0 0 8px rgba(119, 119, 119, 0.4);
+  box-shadow: 0 0 8px rgba(26, 58, 105, 0.4);
 }
 
 .course-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 0 15px rgba(200, 200, 200, 1), 0 4px 15px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0 15px rgba(92, 184, 92, 0.8), 0 4px 15px rgba(0, 0, 0, 0.2); /* Updated to green shadow */
 }
 
 .course-card h3 {
   font-size: 1.5rem;
   margin: 0 0 0.5rem;
-  color: #2be2c2;
+  color: #f06c2c; /* Updated to orange */
 }
 
 .course-card p {
@@ -245,8 +245,8 @@ html, body {
 }
 
 .course-actions button:first-child {
-  background-color: #2be2c2;
-  color: #111;
+  background-color: #5cb85c; /* Updated to green */
+  color: #fff;
 }
 
 .course-actions button:last-child {
@@ -293,8 +293,8 @@ html, body {
 }
 
 .dashboard-nav a.active {
-  background: #2be2c2;
-  color: #222;
+  background: #1a3a69; /* Updated to dark blue */
+  color: #fff;
   text-decoration: none;
 }
 
@@ -339,12 +339,12 @@ html, body {
 }
 
 .sidebar-active {
-  background: #2be2c2;
+  background: #1a3a69; /* Updated to dark blue */
   font-weight: bold;
 }
 
 .sidebar-active a {
-  color: #222 !important;
+  color: #fff !important;
 }
 
 .main-section h2 {
