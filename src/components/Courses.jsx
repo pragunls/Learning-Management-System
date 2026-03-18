@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import { useNavigate, NavLink, Link } from 'react-router-dom';
 import './Courses.css';
 import { useAuth } from '../AuthContext';
 import { getAuthHeader } from '../utils/auth.js'; // --- IMPORT THE NEW HELPER ---
 
 const Courses = () => {
+  const navigate = useNavigate();
   const { hasAccess } = useAuth();
   const canManageCourses = hasAccess(['teacher', 'superadmin']);
   
@@ -31,6 +32,14 @@ const Courses = () => {
   useEffect(() => {
     fetchCourses();
   }, [fetchCourses]); 
+
+  const handleLogout = () => {
+    localStorage.removeItem('user_session');
+    localStorage.removeItem('user_role');
+    sessionStorage.removeItem('user_session');
+    sessionStorage.removeItem('user_role');
+    navigate('/'); 
+  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -163,7 +172,7 @@ const Courses = () => {
           <NavLink to="/courses" className={({isActive}) => isActive ? "active" : ""}>COURSES</NavLink>
           <NavLink to="/settings" style={{textDecoration:'none'}}>SETTINGS</NavLink>
           <NavLink to="/profile" style={{ textDecoration: 'none' }}>PROFILE</NavLink>
-          <button className="logout-btn">LOG OUT</button>
+          <button className="logout-btn" onClick={handleLogout}>LOG OUT</button>
         </nav>
       </header>
       <div className="courses-content">
