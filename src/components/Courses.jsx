@@ -135,6 +135,7 @@ const Courses = () => {
       setError('');
     } catch (err) {
       setError('Failed to delete course');
+      console.error(err.message)
     }
   };
 

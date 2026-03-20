@@ -85,7 +85,6 @@ export const api = {
     return data;
   },
 
-  // Gets courses where the instructor email matches
   getCoursesByInstructor: async (instructorEmail) => {
     console.log('Fetching courses for instructor:', instructorEmail);
     const { data, error } = await supabase
@@ -100,10 +99,8 @@ export const api = {
     return data;
   },
 
-  // Gets courses a student is enrolled in
   getEnrolledCourses: async (userId) => {
     console.log('Fetching enrolled courses for user:', userId);
-    // 1. Get the list of course_ids the user is enrolled in from user_courses
     const { data: userCourses, error: userCoursesError } = await supabase
       .from('user_courses')
       .select('course_id')
@@ -116,10 +113,8 @@ export const api = {
     console.log('Found user course enrollments:', userCourses);
     if (!userCourses || userCourses.length === 0) return [];
 
-    // 2. Extract just the course IDs into an array
     const courseIds = userCourses.map(uc => uc.course_id);
 
-    // 3. Fetch all courses whose IDs are in that array
     const { data: courses, error: coursesError } = await supabase
       .from('courses')
       .select('*')
@@ -145,7 +140,7 @@ export const api = {
       .from('courses')
       .insert([{ 
         ...courseData, 
-        instructor: user.email // Set instructor email directly
+        instructor: user.email
       }])
       .select();
       

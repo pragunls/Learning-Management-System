@@ -15,7 +15,6 @@ const LoginPage = () => {
 
   // NEW/UPDATED HELPER: Aggressively clears tokens from storage and calls backend logout
   const clearSessionAndTokens = async () => {
-    // Attempt to get the current token from storage
     const sessionString = localStorage.getItem('user_session') || sessionStorage.getItem('user_session');
     
     if (sessionString) {
@@ -23,20 +22,16 @@ const LoginPage = () => {
         const session = JSON.parse(sessionString);
         const accessToken = session.access_token;
 
-        // 1. Invalidate token on the server (MOST IMPORTANT STEP)
         if (accessToken) {
-          // Send request to your backend's logout endpoint
           await fetch('/api/auth/logout', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              // We don't need to specify the token in the body, just in the header for the backend to read it
               'Authorization': `Bearer ${accessToken}` 
             }
           });
         }
       } catch (logoutError) {
-        // Log the error but proceed with local clear
         console.warn("Server logout failed, proceeding with local clearance:", logoutError.message);
       }
     }
@@ -61,7 +56,6 @@ const LoginPage = () => {
     setLoading(true);
     setLoginError(null);
 
-    // FIX: Execute the aggressive session clear before making the new request
     await clearSessionAndTokens(); 
 
     const loginData = {
@@ -94,7 +88,7 @@ const LoginPage = () => {
 
       // 2. Handle success or confirmation requirement
       if (data.requiresConfirmation) {
-          setLoginError(data.message); // Display the "check your email" message
+          setLoginError(data.message);
           return;
       }
 
@@ -102,8 +96,11 @@ const LoginPage = () => {
       if (data.session && data.session.access_token) {
         const storage = formData.rememberMe ? localStorage : sessionStorage;
         storage.setItem('user_session', JSON.stringify(data.session));
-        
-        storage.setItem('user_role', data.user.user_metadata?.role || 'student'); 
+
+        const resolvedRole =
+          (data.user && (data.user.role || data.user.app_metadata?.role || data.user.user_metadata?.role))
+            || 'student';
+        storage.setItem('user_role', resolvedRole);
       }
 
       // 4. Navigate to dashboard
