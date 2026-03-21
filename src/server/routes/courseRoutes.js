@@ -1,6 +1,6 @@
 import express from "express";
 import { getCourses, getCourseById, createCourse, updateCourse, deleteCourse } from "../controllers/courseController.js";
-import authMiddleware from "../utils/authMiddleware.js";
+import authMiddleware from "../middleware/authMiddleware.js";
 import { checkRole, ROLES } from "../middleware/roleMiddleware.js";
 
 const router = express.Router();
