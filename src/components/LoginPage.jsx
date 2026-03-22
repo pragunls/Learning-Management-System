@@ -104,7 +104,7 @@ const LoginPage = () => {
       }
 
       // 4. Navigate to dashboard
-      navigate('/dashboard');
+      window.location.href = '/dashboard';
 
     } catch (err) {
       setLoginError(err.message);
