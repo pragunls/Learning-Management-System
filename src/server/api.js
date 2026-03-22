@@ -4,15 +4,22 @@ export const api = {
 
   // USER & AUTH FUNCTIONS
   userExists: async (email) => {
-    const { data, error } = await supabase.auth.admin.listUsers({
-      search: email,
-      filters: {
-        email: 'ilike.' + email
-      }
-    });
-    
-    if (error) throw error;
-    return data && data.users && data.users.length > 0;
+  let page = 1
+
+  while (true) {
+      const { data, error } = await supabase.auth.admin.listUsers({
+        page,
+        perPage: 100
+      })
+      if (error) throw error
+
+      if (!data?.users?.length) return false
+
+      if (data.users.some(u => u.email?.toLowerCase() === email.toLowerCase()))
+        return true
+
+      page++
+    }
   },
 
   getUsers: async () => {

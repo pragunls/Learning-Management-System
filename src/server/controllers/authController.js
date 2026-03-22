@@ -2,6 +2,7 @@ import { api } from "../api.js";
 
 // Combined "Login-or-Register" Route
 export const loginOrRegister = async (req, res) => {
+
   try {
     const { emailOrUsername, password } = req.body;
     const email = emailOrUsername; 
@@ -66,21 +67,6 @@ export const loginOrRegister = async (req, res) => {
   } catch (err) {
     console.error("FATAL Server Error:", err.message);
     res.status(500).json({ error: "An unexpected server error occurred." });
-  }
-};
-
-export const register = async (req, res) => {
-  try {
-    const { email, password } = req.body;
-    const created = await api.createUser(email, password);
-    res.status(201).json({ 
-        user: created.user,
-        session: created.session,
-        message: 'Registration successful! Please check your email to confirm.'
-    });
-  } catch (err) {
-    console.error('Error creating user:', err.message);
-    res.status(400).json({ error: err.message });
   }
 };
 
