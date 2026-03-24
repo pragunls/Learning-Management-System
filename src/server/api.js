@@ -51,6 +51,17 @@ export const api = {
     if (error) throw error;
     return true;
   },
+
+  updateUserRole: async (role, userId) => {
+    const { data, error } = await supabase
+      .from('profile')
+      .update({ user_role: role })
+      .eq('user_id', userId)
+      .select('user_id, user_role')
+      .single();
+    if (error) throw error;
+    return data;
+  },
   
   getUserProfile: async (userId) => {
     const { data, error } = await supabase

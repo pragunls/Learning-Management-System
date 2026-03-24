@@ -14,7 +14,7 @@ const SuperAdminPanel = () => {
   const [showBulkActions, setShowBulkActions] = useState(false);
   const [stats, setStats] = useState({
     total: 0,
-    admins: 0,
+    superadmin: 0,
     instructors: 0,
     students: 0
   });
@@ -22,8 +22,7 @@ const SuperAdminPanel = () => {
   // Available roles
   const roles = [
     { value: 'superadmin', label: 'Super Admin', color: '#e74c3c' },
-    { value: 'admin', label: 'Admin', color: '#e67e22' },
-    { value: 'instructor', label: 'Instructor', color: '#3498db' },
+    { value: 'teacher', label: 'Teacher', color: '#3498db' },
     { value: 'student', label: 'Student', color: '#27ae60' }
   ];
 
@@ -64,7 +63,7 @@ const SuperAdminPanel = () => {
       }
 
       const data = await response.json();
-      setUsers(data.users || []);
+      setUsers((data && data.users) ? data.users : []);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -75,8 +74,8 @@ const SuperAdminPanel = () => {
   const calculateStats = () => {
     const newStats = {
       total: users.length,
-      admins: users.filter(u => u.role === 'admin' || u.role === 'superadmin').length,
-      instructors: users.filter(u => u.role === 'instructor').length,
+      superadmin: users.filter(u => u.role === 'superadmin').length,
+      instructors: users.filter(u => u.role === 'teacher').length,
       students: users.filter(u => u.role === 'student').length
     };
     setStats(newStats);
