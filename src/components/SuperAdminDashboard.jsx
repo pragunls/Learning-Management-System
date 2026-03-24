@@ -238,21 +238,21 @@ const SuperAdminPanel = () => {
         <div className="stat-card admins">
           <div className="stat-icon">👑</div>
           <div className="stat-content">
-            <h3>{1}</h3>
+            <h3>{stats.superadmin}</h3>
             <p>Admins</p>
           </div>
         </div>
         <div className="stat-card instructors">
           <div className="stat-icon">🎓</div>
           <div className="stat-content">
-            <h3>{2}</h3>
+            <h3>{stats.instructors}</h3>
             <p>Teachers</p>
           </div>
         </div>
         <div className="stat-card students">
           <div className="stat-icon">📚</div>
           <div className="stat-content">
-            <h3>{2}</h3>
+            <h3>{stats.students}</h3>
             <p>Students</p>
           </div>
         </div>
@@ -333,9 +333,9 @@ const SuperAdminPanel = () => {
               </th>
               <th>User</th>
               <th>Email</th>
-              <th>Status</th>
+              <th>Last Sign In</th>
               <th>Created</th>
-              <th>Actions</th>
+              <th>Role</th>
             </tr>
           </thead>
           <tbody>
