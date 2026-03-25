@@ -4,9 +4,9 @@ export const api = {
 
   // USER & AUTH FUNCTIONS
   userExists: async (email) => {
-  let page = 1
+    let page = 1
 
-  while (true) {
+    while (true) {
       const { data, error } = await supabase.auth.admin.listUsers({
         page,
         perPage: 100
@@ -40,8 +40,17 @@ export const api = {
     return data;
   },
 
-  createUser: async (email, password) => {
-    const { data, error } = await supabase.auth.signUp({ email, password });
+  createUser: async (fullName, email, password) => {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data:
+        {
+          fullName: fullName
+        }
+      }
+    });
     if (error) throw error;
     return data;
   },
@@ -62,13 +71,14 @@ export const api = {
     if (error) throw error;
     return data;
   },
-  
+
   getUserProfile: async (userId) => {
     const { data, error } = await supabase
       .from('profile')
-      .select('user_role')
+      .select('user_role, full_name')
       .eq('user_id', userId)
       .single();
+
     if (error) throw error;
     return data;
   },
@@ -76,21 +86,21 @@ export const api = {
   verifyToken: async (req) => {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        throw new Error('Missing or invalid Authorization header');
+      throw new Error('Missing or invalid Authorization header');
     }
     const token = authHeader.split(' ')[1];
     const { data, error } = await supabase.auth.getUser(token);
     if (error) {
-        throw new Error('Invalid token: ' + error.message);
+      throw new Error('Invalid token: ' + error.message);
     }
     return data.user;
   },
 
 
   // COURSES (CRUD functions)
-  
+
   // Gets all courses, regardless of instructor (for superadmins)
-  getAllCourses: async () => { 
+  getAllCourses: async () => {
     console.log('Fetching all courses');
     const { data, error } = await supabase
       .from('courses')
@@ -147,21 +157,21 @@ export const api = {
       .from('courses')
       .select('*')
       .eq('course_id', courseId)
-      .single(); 
+      .single();
     if (error) throw error;
     return data;
-  }, 
+  },
 
   // Creates a new course, setting the instructor field from the user object
   createCourse: async (courseData, user) => {
     const { data, error } = await supabase
       .from('courses')
-      .insert([{ 
-        ...courseData, 
+      .insert([{
+        ...courseData,
         instructor: user.email
       }])
       .select();
-      
+
     if (error) throw error;
     return data[0];
   },
@@ -172,7 +182,7 @@ export const api = {
       .update(updates)
       .eq('course_id', courseId)
       .select();
-      
+
     if (error) throw error;
     return data[0];
   },
@@ -184,7 +194,7 @@ export const api = {
       .from('user_courses')
       .delete()
       .eq('course_id', courseId);
-    
+
     if (enrollError) {
       console.error(`Error deleting enrollments for course ${courseId}:`, enrollError);
       throw enrollError;
@@ -200,7 +210,7 @@ export const api = {
       console.error(`Error deleting course ${courseId}:`, courseError);
       throw courseError;
     }
-    
-    return true; 
+
+    return true;
   }
 };

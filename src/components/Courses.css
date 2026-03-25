@@ -213,7 +213,7 @@ html, body {
 
 .course-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 0 15px rgba(92, 184, 92, 0.8), 0 4px 15px rgba(0, 0, 0, 0.2); /* Updated to green shadow */
+  box-shadow: 0 0 20px #1a3aaa, 0 4px 20px rgba(0, 0, 0, 0.2);
 }
 
 .course-card h3 {

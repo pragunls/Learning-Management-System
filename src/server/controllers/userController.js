@@ -2,24 +2,34 @@ import { api } from "../api.js";
 import { ROLES } from "../middleware/roleMiddleware.js";
 
 export const getUsers = async (req, res) => {
-    try {
-      const authList = await api.getUsers();
-      const users = (authList?.users || []);
+  try {
+    const authList = await api.getUsers();
+    const users = authList?.users || [];
 
-      const usersWithRoles = await Promise.all(users.map(async (u) => {
-        try {
-          const profile = await api.getUserProfile(u.id);
-          return { ...u, role: profile?.user_role || ROLES.STUDENT };
-        } catch (_) {
-          return { ...u, role: ROLES.STUDENT };
-        }
-      }));
+    const usersWithProfiles = await Promise.all(users.map(async (u) => {
+      try {
+        const profile = await api.getUserProfile(u.id);
 
-      res.json({ users: usersWithRoles });
-    } catch (err) {
-      res.status(500).json({ error: err.message });
-    }
-  };
+        return { 
+          ...u, 
+          role: profile?.user_role || ROLES.STUDENT,
+          full_name: profile?.full_name || 'Unknown'
+        };
+      } catch (_) {
+        return { 
+          ...u, 
+          role: ROLES.STUDENT, 
+          full_name: 'Unknown'
+        };
+      }
+    }));
+
+    res.json({ users: usersWithProfiles });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
 
 export const getUserById = async (req, res) => {
     try {

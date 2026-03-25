@@ -155,12 +155,12 @@ body {
 .login-subtitle {
   text-align: center;
   color: #fff;
-  margin-bottom: 2rem;
+  margin-bottom: 2rem !important;
   font-size: 0.95rem;
 }
 
 .login-form-container {
-  border: 2px solid #1a3a69; /* Updated to dark blue */
+  border: 2px solid #1a3a69;
   border-radius: 8px;
   overflow: hidden;
 }

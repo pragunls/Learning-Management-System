@@ -354,7 +354,7 @@ const SuperAdminPanel = () => {
                       {user.name ? user.name.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
                     </div>
                     <div className="user-details">
-                      <div className="user-name">{user.name || 'No Name'}</div>
+                      <div className="user-name">{user.full_name || 'No Name'}</div>
                       <div className="user-id">ID: {user.id.substring(0, 8)}...</div>
                     </div>
                   </div>

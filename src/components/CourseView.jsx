@@ -82,11 +82,39 @@ const CourseView = () => {
   // --- CONDITIONAL RENDERING ---
 
   if (loading) {
-    return <div className="course-loading">Loading Course Details...</div>;
+    return <div className="course-loading"
+    style={{
+    fontSize: "30px", 
+    color: "white", 
+    display: "flex", 
+    justifyContent: "center", 
+    alignItems: "center", 
+    height: "100vh",
+    paddingBottom: "3rem",
+  }}>Loading Course...</div>;
   }
 
   if (error || !course) {
-    return <div className="course-error">Error loading course. Details: {error || 'No data found.'}</div>;
+    return <div className="course-error"
+    style={{
+    fontSize: "30px", 
+    color: "white", 
+    display: "flex", 
+    justifyContent: "center", 
+    alignItems: "center", 
+    height: "100vh",
+    paddingBottom: "3rem",
+  }}><span>Error loading course: </span><span 
+  style={{
+    fontSize: "30px", 
+    color: "red", 
+    display: "flex", 
+    justifyContent: "center", 
+    alignItems: "center", 
+    height: "100vh",
+    paddingTop: '0.148rem',
+    marginLeft: '0.8rem',
+  }}>{error.toUpperCase() || 'No data found.'}</span></div>;
   }
   
   // Safely destructure properties

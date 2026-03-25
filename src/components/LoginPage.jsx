@@ -1,6 +1,7 @@
+import './LoginPage.css';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import './LoginPage.css';
+
 
 const LoginPage = () => {
   const [formData, setFormData] = useState({
@@ -142,26 +143,26 @@ const LoginPage = () => {
       {/* Main Content */}
       <main className="main-content">
         <div className="login-container">
-          <h2 className="welcome-title">Welcome</h2>
+          <h2 className="welcome-title">Welcome!</h2>
           <p className="login-subtitle">Log into your account </p>
 
           <div className="login-form-container">
             {/* Expandable Login Section */}
             <div 
-              className={`login-section-header ${isExpanded ? 'expanded' : ''}`}
-              onClick={() => setIsExpanded(!isExpanded)}
+              // className={`login-section-header ${isExpanded ? 'expanded' : ''}`}
+              // onClick={() => setIsExpanded(!isExpanded)}
             >
-              <div className="section-icon">
+              {/* <div className="section-icon">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                   <path d="M8 0L9.06 1.94L11 1L10.06 2.94L12 4L10.06 5.06L11 7L9.06 6.06L8 8L6.94 6.06L5 7L5.94 5.06L4 4L5.94 2.94L5 1L6.94 1.94L8 0Z" fill="currentColor"/>
                 </svg>
-              </div>
-              <span className="section-title">Log in LMS Account</span>
-              <div className={`expand-arrow ${isExpanded ? 'rotated' : ''}`}>
+              </div> */}
+              {/* <span className="section-title">Log into LMS Account</span> */}
+              {/* <div className={`expand-arrow ${isExpanded ? 'rotated' : ''}`}>
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                   <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
-              </div>
+              </div> */}
             </div>
 
             {/* Login Form */}
@@ -172,7 +173,7 @@ const LoginPage = () => {
                 {loginError && <p className="error-message">{loginError}</p>} 
                 
                 <div className="form-group">
-                  <label htmlFor="emailOrUsername">Email or Username</label>
+                  <label htmlFor="emailOrUsername">Email</label>
                   <input
                     type="text"
                     id="emailOrUsername"
