@@ -18,6 +18,9 @@ const Dashboard = () => {
       return <TeacherDashboard />;
     case 'superadmin':
       return <SuperAdminDashboard />;
+    default:
+      // Or redirect to a login page
+      return <div>Please log in to see your dashboard.</div>;
   }
 };
 

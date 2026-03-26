@@ -308,11 +308,19 @@ input:-webkit-autofill:active {
 }
 
 .google-icon {
+  width: 20px;
   height: 20px;
 }
 
 /* --- Responsive Design --- */
-
+@media (max-width: 768px) {
+  .header {
+    padding: 1rem;
+  }
+  .login-container {
+    padding: 2rem 1.5rem;
+  }
+}
 
 @media (max-width: 480px) {
   .header {
