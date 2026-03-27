@@ -1,0 +1,185 @@
+/* Basic styles for Dashboard */
+.dashboard-main {
+  background-color: #111;
+  min-height: 100vh;
+  color: #eaeaea;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 2rem;
+  background: #000 !important;
+  border-bottom: 1px solid #fff;
+}
+.logo-image {
+  background-image: url('/public/images/seer_logo.png');
+  width: 130px;
+}
+.dashboard-nav {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+.dashboard-nav a,
+.dashboard-nav button {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+.dashboard-nav a.active {
+  background: #1a3a69; /* Updated to dark blue */
+  color: #fff;
+  text-decoration: none;
+}
+.logout-btn {
+  color: rgb(255, 89, 89) !important; 
+  font-weight: bold !important;
+  border: 2px solid rgb(255, 89, 89) !important;
+}
+.logout-btn:hover {
+  background-color: red;
+  color: rgb(255, 255, 255) !important; 
+  font-weight: bold !important;
+  border: 2px solid rgb(255, 89, 89) !important;
+}
+.dashboard-content {
+  display: flex;
+  padding: 2rem 1rem;
+}
+.sidebar {
+  min-width: 220px;
+  background: #222 !important;
+  border-radius: 10px;
+  margin-right: 2rem;
+  padding: 1rem 0.5rem;
+  height: fit-content;
+}
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+}
+.sidebar ul li a {
+  padding: 0.8rem 1rem;
+  margin-bottom: 0.5rem;
+  border-radius: 6px;
+  color: #eaeaea;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.sidebar-active {
+  background-color: #1a3a69 !important; /* Updated to dark blue */
+  color: #fff !important;
+  font-weight: bold !important;
+  border-radius: 10px !important;
+}
+.sidebar-active a {
+  background-color: #1a3a69 !important; /* Updated to dark blue */
+}
+.main-section {
+  flex: 1;
+}
+.main-section h2 {
+  font-size: 2rem;
+  margin-bottom: 0.2rem;
+  color: #eaeaea;
+}
+.main-section p {
+  color: #bdbdbd;
+  margin-bottom: 2rem;
+}
+.stats-row {
+  display: flex;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+.stats-card {
+  background: #181818;
+  border-radius: 10px;
+  padding: 1.2rem 2rem;
+  min-width: 220px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  border: 4px solid #5cb85c; /* Updated to green */
+}
+.stats-title {
+  font-size: 1.1rem;
+  color: #bdbdbd;
+  margin-bottom: 0.5rem;
+}
+.stats-value {
+  font-size: 2.2rem;
+  color: #5cb85c; /* Updated to green */
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+}
+.stats-desc {
+  font-size: 0.95rem;
+  color: #bdbdbd;
+}
+.events-card {
+  background: #181818;
+  border-radius: 10px;
+  padding: 1.2rem 2rem;
+  margin-top: 1rem;
+  border: 4px solid #fff;
+}
+.events-title {
+  font-size: 1.2rem;
+  color: #bdbdbd;
+  margin-bottom: 0.7rem;
+  font-weight: bold;
+}
+.events-list {
+  list-style: none;
+  padding: 0;
+}
+.events-list li {
+  padding: 0.4rem 0;
+  font-size: 1.05rem;
+  color: #eaeaea;
+  border-bottom: 1px solid #222;
+}
+.event-date {
+  color: #f06c2c; /* Updated to orange */
+  font-weight: bold;
+}
+.event-title {
+  color: #eaeaea;
+}
+.dashboard-footer {
+  background: #111;
+  height: 60px;
+  border-radius: 0 0 16px 16px;
+  margin-top: 2rem;
+}
+
+
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.dashboard-main.animate .dashboard-header,
+.dashboard-main.animate .sidebar,
+.dashboard-main.animate .main-section,
+.dashboard-main.animate .stats-card,
+.dashboard-main.animate .events-card {
+  opacity: 0;
+  animation: popIn 0.4s ease-out forwards;
+  animation-fill-mode: forwards;
+}

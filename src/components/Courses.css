@@ -1,0 +1,366 @@
+/* --- Global & General Page Styles --- */
+/* Hide scrollbar but keep scrolling functionality */
+html, body {
+  scrollbar-width: none; /* Firefox */
+}
+::-webkit-scrollbar {
+  width: 0; /* Chrome, Safari, Edge */
+}
+
+.courses-main {
+  background-color: #111;
+  min-height: 100vh;
+  color: #eaeaea;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  padding: 0; 
+}
+
+.courses-content {
+  display: flex;
+  padding: 2rem 1rem;
+  gap: 2rem;
+}
+
+.main-section {
+  flex: 1;
+}
+
+/* --- Form Styles --- */
+.course-form {
+  background: #181818;
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  border: 2px solid #282834;
+}
+
+.course-form input {
+  display: block;
+  width: 100%;
+  padding: 0.8rem;
+  margin-bottom: 1rem;
+  background: #222;
+  border: none;
+  border-radius: 6px;
+  color: #eaeaea;
+  font-size: 1rem;
+}
+
+.course-form input::placeholder {
+  color: #bdbdbd;
+}
+
+.form-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+}
+
+.form-buttons button {
+  background: #1a3a69; /* Updated to dark blue */
+  color: #fff;
+  border: none;
+  padding: 0.8rem 1.5rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.2s;
+}
+
+.form-buttons button:hover {
+  background: #16325a; /* Darker blue */
+}
+
+/* --- YouTube Links Section Styles --- */
+.youtube-links-section {
+  margin-bottom: 1rem;
+}
+
+.youtube-links-section label {
+  color: #bdbdbd;
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.link-input-container {
+  /* Main flex container for index, inputs group, and button */
+  display: flex;
+  flex-wrap: wrap; /* Allows inputs to wrap */
+  gap: 0.5rem; 
+  margin-bottom: 0.5rem; 
+  align-items: flex-start; /* Aligns content to the top */
+}
+
+.video-inputs-group {
+  /* FIX: Groups and stacks the Title and URL inputs */
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1; /* Takes up all available space next to the index and button */
+  gap: 0.5rem; /* Space between title and URL inputs */
+  order: 2;
+}
+
+.youtube-link-title-input {
+  /* Ensures title input takes full width of the group */
+  width: 100%; 
+  padding: 0.8rem;
+  margin: 0 !important;
+  margin-bottom: 0.2rem !important; /* Remove generic margins */
+  border: 1px solid #333;
+  border-radius: 6px;
+  background-color: #222;
+  color: #eaeaea;
+}
+
+.youtube-link-input {
+  /* Ensures URL input takes full width of the group */
+  width: 100%;
+  padding: 0.8rem;
+  margin: 0; /* Remove generic margins */
+  border: 1px solid #333;
+  border-radius: 6px;
+  background-color: #222;
+  color: #eaeaea;
+}
+
+.link-index {
+  color: #f06c2c; /* Updated to orange */ 
+  font-weight: bold; 
+  font-size: 1.1rem;
+  margin-right: 0.5rem; 
+  order: 1;
+}
+
+.index-container {
+  /* FIX: Adjusts the index vertically to align with the inputs group */
+  display: flex;
+  align-items: center;
+  flex-shrink: 0; 
+  margin-top: 0.8rem; /* Pushes the index down to align with the first input */
+}
+
+.add-link-btn,
+.remove-link-btn {
+  /* Square button size and centering */
+  background: #5cb85c; /* Updated to green */
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-size: 1.2rem;
+  line-height: 1;
+  width: 49px;
+  height: 47px;
+  padding: 0;
+  
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0; /* Prevents shrinking */
+  
+  /* FIX: Vertically center the button with respect to the entire input group */
+  align-self: center; 
+  margin-top: 0.6rem !important;
+  order: 3; /* Positions it after the inputs group */
+}
+
+
+.remove-link-btn {
+  width: 44px;
+  height: 42px;
+  margin-top: 0rem !important;
+  margin-bottom: 1.1rem;
+  margin-right: 0rem;
+  margin-left: 1rem;
+}
+
+.add-link-btn:hover {
+  background: #4a9d4a; /* Darker green */
+}
+
+.remove-link-btn {
+  background: #ff5959;
+  color: #fff;
+}
+
+.remove-link-btn:hover {
+  background: #e04e4e;
+}
+
+/* --- Core Styles for the Square Placards --- */
+.courses-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.course-card {
+  background-color: #181818;
+  border: 3px solid #1a3a69; /* Updated to dark blue */
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(26, 58, 105, 0.4);
+}
+
+.course-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 20px #1a3aaa, 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.course-card h3 {
+  font-size: 1.5rem;
+  margin: 0 0 0.5rem;
+  color: #f06c2c; /* Updated to orange */
+}
+
+.course-card p {
+  color: #bbb;
+  font-size: 1rem;
+  margin: 0.5rem 0;
+  line-height: 1.4;
+}
+
+.course-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 1rem;
+}
+
+.course-actions button {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.course-actions button:first-child {
+  background-color: #5cb85c; /* Updated to green */
+  color: #fff;
+}
+
+.course-actions button:last-child {
+  background-color: #ff5959;
+  color: #fff;
+}
+
+.error-message {
+  color: #ff5959;
+  margin-bottom: 1rem;
+}
+
+/* --- Shared Styles (Header, Sidebar, etc.) --- */
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 2rem;
+  background: #282834;
+}
+
+.logo-image {
+  background-image: url('/public/images/seer_logo.png');
+  width: 130px;
+}
+
+.dashboard-nav {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.dashboard-nav a,
+.dashboard-nav button {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.dashboard-nav a.active {
+  background: #1a3a69; /* Updated to dark blue */
+  color: #fff;
+  text-decoration: none;
+}
+
+.logout-btn {
+  color: rgb(255, 89, 89) !important;
+  font-weight: bold !important;
+  border: 2px solid rgb(255, 89, 89) !important;
+}
+
+.logout-btn:hover {
+  background-color: red;
+  color: rgb(255, 255, 255) !important;
+  font-weight: bold !important;
+  border: 2px solid rgb(255, 89, 89) !important;
+}
+
+.sidebar {
+  min-width: 220px;
+  background: #181818;
+  border-radius: 10px;
+  margin-right: 2rem;
+  padding: 1rem 0.5rem;
+  height: fit-content;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar ul li a {
+  padding: 0.8rem 1rem;
+  margin-bottom: 0.5rem;
+  border-radius: 6px;
+  color: #eaeaea;
+  text-decoration: none;
+  display: block;
+}
+
+.sidebar ul li a:hover {
+  background-color: #333;
+}
+
+.sidebar-active {
+  background: #1a3a69; /* Updated to dark blue */
+  font-weight: bold;
+}
+
+.sidebar-active a {
+  color: #fff !important;
+}
+
+.main-section h2 {
+  font-size: 2rem;
+  margin-bottom: 0.2rem;
+  color: #eaeaea;
+}
+
+.dashboard-footer {
+  background: #111;
+  height: 60px;
+  border-radius: 0 0 16px 16px;
+  margin-top: 2rem;
+}
+
+.course-card-link {
+  text-decoration: none; 
+  color: inherit; 
+}

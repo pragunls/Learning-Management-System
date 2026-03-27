@@ -1,0 +1,139 @@
+/* --- Course View Layout --- */
+.course-view-main {
+  background-color: #111; /* Dark background to match dashboard */
+  color: #eaeaea;
+  min-height: 100vh;
+  padding: 2rem;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+.course-header {
+  padding-bottom: 1.5rem;
+  border-bottom: 2px solid #282834; /* Separator line */
+  margin-bottom: 2rem;
+}
+
+.course-header h1 {
+  color: #f06c2c; /* Updated to orange */
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.course-header p {
+  color: #bbb;
+  font-size: 1.1rem;
+}
+
+/* --- Content Layout (Main Video + Sidebar) --- */
+.course-content-layout {
+  display: flex;
+  gap: 2rem;
+}
+
+.video-player-section {
+  flex: 3; /* Takes up more space */
+  min-width: 60%;
+}
+
+.video-player-section h2 {
+  color: #eaeaea;
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.video-embed-container {
+  /* This is the key for a responsive video embed */
+  position: relative;
+  width: 100%;
+  padding-top: 56.25%; /* 16:9 Aspect Ratio (9 / 16 * 100) */
+  background-color: #000;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.video-embed-container iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.embed-error {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #333;
+  color: #ff5959;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+}
+
+/* --- Video List Sidebar --- */
+.video-list-sidebar {
+  flex: 0.8;
+  min-width: 350px !important;
+  background: #000;
+  border-radius: 10px;
+  padding: 1rem;
+  /* max-height: 80vh; */
+  overflow-y: auto;
+}
+
+.video-list-sidebar h3 {
+  color: #bdbdbd;
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #282834;
+}
+
+.video-list {
+  list-style: none;
+  padding: 0;
+}
+
+.video-list-item {
+  display: flex;
+  gap: 10px;
+  padding: 10px 15px;
+  margin-bottom: 10px;
+  border-radius: 6px;
+  background-color: #222;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  align-items: center;
+}
+
+.video-list-item:hover {
+  background-color: #333;
+}
+
+.video-list-item.active {
+  background-color: #5cb85c; /* Updated to green */
+  color: #fff; /* White text for contrast */
+  font-weight: bold;
+}
+
+.video-list-item.active .video-index,
+.video-list-item.active .video-title {
+  color: #fff;
+}
+
+.video-index {
+  color: #f06c2c; /* Updated to orange */
+  font-weight: bold;
+  min-width: 25px; /* Ensures alignment */
+}
+
+.video-title {
+  color: #eaeaea;
+  flex-grow: 1;
+}

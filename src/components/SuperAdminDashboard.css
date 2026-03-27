@@ -1,0 +1,414 @@
+/* Super Admin Panel Styles */
+.super-admin-panel {
+    min-height: 100vh;
+    background-color: #111;
+    padding: 2rem;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #eaeaea;
+}
+
+/* Header Section */
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    background: #000;
+    border-radius: 10px;
+    padding: 2rem;
+    border: 1px solid #fff;
+}
+
+.header-content h1 {
+    color: #f06c2c;
+    font-size: 2.5rem;
+    margin: 0;
+    font-weight: 700;
+}
+
+.header-content p {
+    color: #bdbdbd;
+    font-size: 1.1rem;
+    margin: 0.5rem 0 0 0;
+}
+
+.refresh-button {
+    background: #1a3a69;
+    color: white;
+    border: 1px solid #1a3a69;
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.refresh-button:hover {
+    background: #16325a;
+    transform: translateY(-2px);
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: #181818;
+    border-radius: 10px;
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    border: 2px solid #5cb85c;
+}
+
+.stat-icon {
+    font-size: 3rem;
+    margin-right: 1.5rem;
+}
+
+.stat-content h3 {
+    font-size: 2.5rem;
+    margin: 0;
+    font-weight: 700;
+    color: #5cb85c;
+}
+
+.stat-content p {
+    margin: 0.5rem 0 0 0;
+    font-size: 1.1rem;
+    color: #bdbdbd;
+}
+
+/* Controls Section */
+.controls-section {
+    background: #181818;
+    border-radius: 10px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.search-filter-group {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.search-box, .filter-box {
+    flex: 1;
+}
+
+.search-input, .filter-select {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    border: 1px solid #333;
+    border-radius: 6px;
+    font-size: 1rem;
+    background: #222;
+    color: #eaeaea;
+}
+
+/* Bulk Actions */
+.bulk-actions {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #333;
+}
+
+.bulk-toggle-button {
+    background: #1a3a69;
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.bulk-actions-panel {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-top: 1rem;
+    padding: 1rem;
+    background: #222;
+    border-radius: 6px;
+}
+
+.bulk-role-select {
+    padding: 0.5rem 1rem;
+    border: 1px solid #333;
+    border-radius: 6px;
+    background: #222;
+    color: #eaeaea;
+}
+
+.apply-bulk-button {
+    background: #5cb85c;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.cancel-bulk-button {
+    background: #ff5959;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Users Table */
+.users-table-container {
+    background: #181818;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+}
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.users-table thead {
+    background: #000;
+    color: white;
+}
+
+.users-table th {
+    padding: 1.5rem 1rem;
+    text-align: left;
+    font-weight: 600;
+    font-size: 1rem;
+    border-bottom: 1px solid #333;
+}
+
+.users-table td {
+    padding: 1.5rem 1rem;
+    border-bottom: 1px solid #333;
+    vertical-align: middle;
+}
+
+.users-table tbody tr:hover {
+    background: #222;
+}
+
+/* User Info */
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.user-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #1a3a69;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.2rem;
+}
+
+.user-name {
+    font-weight: 600;
+    font-size: 1rem;
+    color: #eaeaea;
+}
+
+.user-id {
+    font-size: 0.8rem;
+    color: #bdbdbd;
+    margin-top: 0.25rem;
+}
+
+.user-email {
+    font-weight: 500;
+    color: #eaeaea;
+}
+
+.email-status {
+    font-size: 0.8rem;
+    margin-top: 0.25rem;
+    font-weight: 500;
+}
+
+.email-status.verified {
+    color: #5cb85c;
+}
+
+.email-status.unverified {
+    color: #f06c2c;
+}
+
+/* Role Badge */
+.role-badge {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    color: white;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.created-date {
+    color: #bdbdbd;
+    font-size: 0.9rem;
+}
+
+/* Action Buttons */
+.role-select {
+    padding: 0.5rem 1rem;
+    border: 1px solid #333;
+    border-radius: 6px;
+    background: #222;
+    color: #eaeaea;
+    cursor: pointer;
+}
+
+/* No Users State */
+.no-users {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #bdbdbd;
+}
+
+.no-users-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.no-users h3 {
+    margin-bottom: 0.5rem;
+    font-size: 1.5rem;
+}
+
+/* Table Footer */
+.table-footer {
+    background: #181818;
+    border-radius: 10px;
+    padding: 1rem 2rem;
+    text-align: center;
+    color: #bdbdbd;
+}
+
+/* Loading States */
+.admin-panel-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 50vh;
+    color: #eaeaea;
+}
+
+.loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid #333;
+    border-top: 4px solid #f06c2c;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 1rem;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Error State */
+.admin-panel-error {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #eaeaea;
+}
+
+.retry-button {
+    background: #1a3a69;
+    color: white;
+    border: 1px solid #1a3a69;
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 1rem;
+}
+
+.retry-button:hover {
+    background: #16325a;
+}
+
+/* Access Denied */
+.access-denied {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background-color: #111;
+}
+
+.access-denied-content {
+    text-align: center;
+    background: #181818;
+    padding: 4rem;
+    border-radius: 10px;
+}
+
+.access-denied-content h2 {
+    color: #ff5959;
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+
+.access-denied-content p {
+    color: #bdbdbd;
+    font-size: 1.1rem;
+}
+
+/* Notifications */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 1rem 1.5rem;
+    border-radius: 10px;
+    color: white;
+    font-weight: 600;
+    z-index: 1000;
+    animation: slideIn 0.3s ease;
+}
+
+.notification-success {
+    background: #5cb85c;
+}
+
+.notification-error {
+    background: #ff5959;
+}
+
+@keyframes slideIn {
+    from {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+}
+
+
