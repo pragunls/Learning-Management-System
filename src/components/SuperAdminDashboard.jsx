@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Select from 'react-select';
 import { useAuth } from '../AuthContext';
 import './SuperAdminDashboard.css';
 
@@ -8,9 +9,10 @@ const SuperAdminPanel = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [searchBy, setSearchBy] = useState('all'); // 👈 NEW: search by type
   const [filterRole, setFilterRole] = useState('all');
   const [selectedUsers, setSelectedUsers] = useState([]);
-  const [bulkRole, setBulkRole] = useState('');
+  const [bulkRole, setBulkRole] = useState(null);
   const [showBulkActions, setShowBulkActions] = useState(false);
   const [stats, setStats] = useState({
     total: 0,
@@ -19,14 +21,95 @@ const SuperAdminPanel = () => {
     students: 0
   });
 
-  // Available roles
+  // Roles list
   const roles = [
     { value: 'superadmin', label: 'Super Admin', color: '#e74c3c' },
     { value: 'teacher', label: 'Teacher', color: '#3498db' },
     { value: 'student', label: 'Student', color: '#27ae60' }
   ];
+  // Role-colored background version
+  // const colourStyles = {
+  //   control: (styles, { data, selectProps }) => {
+  //     const roleColor = selectProps.value?.color || '#222';
+  //     return {
+  //       ...styles,
+  //       backgroundColor: roleColor,
+  //       borderRadius: '8px',
+  //       border: '1px solid #333',
+  //       minWidth: '140px',
+  //       color: 'white',
+  //       fontWeight: 'bold',
+  //       boxShadow: 'none',
+  //       ':hover': {
+  //         backgroundColor: roleColor,
+  //         opacity: 0.9,
+  //       },
+  //     };
+  //   },
+  //   option: (styles, { data, isFocused, isSelected }) => ({
+  //     ...styles,
+  //     backgroundColor: isSelected
+  //       ? data.color
+  //       : isFocused
+  //         ? `${data.color}33`
+  //         : '#222',
+  //     color: isSelected ? 'white' : data.color,
+  //     fontWeight: 600,
+  //     cursor: 'pointer',
+  //   }),
+  //   singleValue: (styles) => ({
+  //     ...styles,
+  //     color: 'white',
+  //     fontWeight: 'bold',
+  //   }),
+  //   menu: (styles) => ({
+  //     ...styles,
+  //     backgroundColor: '#222',
+  //     borderRadius: '8px',
+  //     border: '1px solid #333',
+  //   }),
+  // };
 
-  // Check if user has super admin access
+  // Black background version
+  const colourStyles = {
+    control: (styles) => ({
+      ...styles,
+      backgroundColor: '#333',
+      borderRadius: '8px',
+      border: '1px solid #000',
+      minWidth: '140px',
+      color: '#eaeaea',
+      fontWeight: 'bold',
+      boxShadow: 'none',
+      ':hover': {
+        backgroundColor: '#111',
+      },
+    }),
+    option: (styles, { data, isFocused, isSelected }) => ({
+      ...styles,
+      backgroundColor: isSelected
+        ? data.color
+        : isFocused
+          ? `${data.color}33`
+          : '#000',
+      color: isSelected ? 'white' : data.color,
+      fontWeight: 600,
+      cursor: 'pointer',
+    }),
+    singleValue: (styles, { data }) => ({
+      ...styles,
+      color: data.color,
+      fontWeight: 'bold',
+    }),
+    menu: (styles) => ({
+      ...styles,
+      backgroundColor: '#000',
+      borderRadius: '8px',
+      border: '1px solid #333',
+    }),
+  };
+
+
   if (!hasAccess(['superadmin'])) {
     return (
       <div className="access-denied">
@@ -49,8 +132,11 @@ const SuperAdminPanel = () => {
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      const session = JSON.parse(localStorage.getItem('user_session') || sessionStorage.getItem('user_session'));
-      
+      const session = JSON.parse(
+        localStorage.getItem('user_session') ||
+        sessionStorage.getItem('user_session')
+      );
+
       const response = await fetch('/api/users', {
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -58,12 +144,10 @@ const SuperAdminPanel = () => {
         }
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to fetch users');
-      }
+      if (!response.ok) throw new Error('Failed to fetch users');
 
       const data = await response.json();
-      setUsers((data && data.users) ? data.users : []);
+      setUsers(data?.users || []);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -83,8 +167,11 @@ const SuperAdminPanel = () => {
 
   const updateUserRole = async (userId, newRole) => {
     try {
-      const session = JSON.parse(localStorage.getItem('user_session') || sessionStorage.getItem('user_session'));
-      
+      const session = JSON.parse(
+        localStorage.getItem('user_session') ||
+        sessionStorage.getItem('user_session')
+      );
+
       const response = await fetch(`/api/users/${userId}/role`, {
         method: 'PUT',
         headers: {
@@ -94,18 +181,14 @@ const SuperAdminPanel = () => {
         body: JSON.stringify({ role: newRole })
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to update user role');
-      }
+      if (!response.ok) throw new Error('Failed to update user role');
 
-      // Update local state
-      setUsers(prevUsers => 
-        prevUsers.map(user => 
+      setUsers(prev =>
+        prev.map(user =>
           user.id === userId ? { ...user, role: newRole } : user
         )
       );
 
-      // Show success message
       showNotification('User role updated successfully!', 'success');
     } catch (err) {
       showNotification(err.message, 'error');
@@ -114,10 +197,12 @@ const SuperAdminPanel = () => {
 
   const bulkUpdateRoles = async () => {
     if (!bulkRole || selectedUsers.length === 0) return;
-
     try {
-      const session = JSON.parse(localStorage.getItem('user_session') || sessionStorage.getItem('user_session'));
-      
+      const session = JSON.parse(
+        localStorage.getItem('user_session') ||
+        sessionStorage.getItem('user_session')
+      );
+
       const promises = selectedUsers.map(userId =>
         fetch(`/api/users/${userId}/role`, {
           method: 'PUT',
@@ -125,92 +210,85 @@ const SuperAdminPanel = () => {
             'Authorization': `Bearer ${session.access_token}`,
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({ role: bulkRole })
+          body: JSON.stringify({ role: bulkRole.value })
         })
       );
 
       await Promise.all(promises);
 
-      // Update local state
-      setUsers(prevUsers => 
-        prevUsers.map(user => 
-          selectedUsers.includes(user.id) ? { ...user, role: bulkRole } : user
+      setUsers(prev =>
+        prev.map(user =>
+          selectedUsers.includes(user.id)
+            ? { ...user, role: bulkRole.value }
+            : user
         )
       );
 
       setSelectedUsers([]);
-      setBulkRole('');
+      setBulkRole(null);
       setShowBulkActions(false);
       showNotification(`Updated ${selectedUsers.length} users successfully!`, 'success');
-    } catch (err) {
+    } catch {
       showNotification('Failed to bulk update roles', 'error');
     }
   };
 
+  const getFilteredUsers = () => {
+    const search = searchTerm.trim().toLowerCase();
+    return users.filter(user => {
+      const name = (user.full_name || '').toLowerCase();
+      const email = (user.email || '').toLowerCase();
+      const id = (user.id || '').toLowerCase();
+
+      let matchesSearch = true;
+      if (search) {
+        switch (searchBy) {
+          case 'name':
+            matchesSearch = name.includes(search);
+            break;
+          case 'email':
+            matchesSearch = email.includes(search);
+            break;
+          case 'id':
+            matchesSearch = id.includes(search);
+            break;
+          default:
+            matchesSearch = name.includes(search) || email.includes(search) || id.includes(search);
+        }
+      }
+
+      const matchesRole = filterRole === 'all' || user.role === filterRole;
+      return matchesSearch && matchesRole;
+    });
+  };
+
   const toggleUserSelection = (userId) => {
-    setSelectedUsers(prev => 
-      prev.includes(userId) 
+    setSelectedUsers(prev =>
+      prev.includes(userId)
         ? prev.filter(id => id !== userId)
         : [...prev, userId]
     );
   };
 
   const selectAllUsers = () => {
-    const filteredUserIds = getFilteredUsers().map(user => user.id);
-    setSelectedUsers(prev => 
+    const filteredUserIds = getFilteredUsers().map(u => u.id);
+    setSelectedUsers(prev =>
       prev.length === filteredUserIds.length ? [] : filteredUserIds
     );
   };
 
-  const getFilteredUsers = () => {
-    return users.filter(user => {
-      const matchesSearch = user.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           user.name?.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesRole = filterRole === 'all' || user.role === filterRole;
-      return matchesSearch && matchesRole;
-    });
-  };
-
   const showNotification = (message, type) => {
-    // Create a simple notification (you can enhance this with a proper toast library)
     const notification = document.createElement('div');
     notification.className = `notification notification-${type}`;
     notification.textContent = message;
     document.body.appendChild(notification);
-    
-    setTimeout(() => {
-      document.body.removeChild(notification);
-    }, 3000);
+    setTimeout(() => document.body.removeChild(notification), 3000);
   };
 
-  const getRoleColor = (role) => {
-    const roleObj = roles.find(r => r.value === role);
-    return roleObj ? roleObj.color : '#95a5a6';
-  };
+  const getRoleColor = (role) => roles.find(r => r.value === role)?.color || '#95a5a6';
 
-  const getRoleLabel = (role) => {
-    const roleObj = roles.find(r => r.value === role);
-    return roleObj ? roleObj.label : role;
-  };
-
-  if (loading) {
-    return (
-      <div className="admin-panel-loading">
-        <div className="loading-spinner"></div>
-        <p>Loading users...</p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="admin-panel-error">
-        <h2>Error</h2>
-        <p>{error}</p>
-        <button onClick={fetchUsers} className="retry-button">Retry</button>
-      </div>
-    );
-  }
+  if (loading) return <div className="admin-panel-loading"><div className="loading-spinner"></div><p>Loading users...</p></div>;
+  if (error) return <div className="admin-panel-error"><h2>Error</h2><p>{error}</p><button onClick={fetchUsers} className="retry-button">Retry</button></div>;
 
   const filteredUsers = getFilteredUsers();
 
@@ -221,41 +299,15 @@ const SuperAdminPanel = () => {
           <h1>🛡️ Super Admin Panel</h1>
           <p>Manage user roles and permissions</p>
         </div>
-        <button onClick={fetchUsers} className="refresh-button">
-          🔄 Refresh
-        </button>
+        <button onClick={fetchUsers} className="refresh-button">🔄 Refresh</button>
       </div>
 
-      {/* Stats Dashboard */}
+      {/* Stats */}
       <div className="stats-grid">
-        <div className="stat-card total">
-          <div className="stat-icon">👥</div>
-          <div className="stat-content">
-            <h3>{stats.total}</h3>
-            <p>Total Users</p>
-          </div>
-        </div>
-        <div className="stat-card admins">
-          <div className="stat-icon">👑</div>
-          <div className="stat-content">
-            <h3>{stats.superadmin}</h3>
-            <p>Admins</p>
-          </div>
-        </div>
-        <div className="stat-card instructors">
-          <div className="stat-icon">🎓</div>
-          <div className="stat-content">
-            <h3>{stats.instructors}</h3>
-            <p>Teachers</p>
-          </div>
-        </div>
-        <div className="stat-card students">
-          <div className="stat-icon">📚</div>
-          <div className="stat-content">
-            <h3>{stats.students}</h3>
-            <p>Students</p>
-          </div>
-        </div>
+        <div className="stat-card total"><div className="stat-icon">👥</div><div className="stat-content"><h3>{stats.total}</h3><p>Total Users</p></div></div>
+        <div className="stat-card admins"><div className="stat-icon">👑</div><div className="stat-content"><h3>{stats.superadmin}</h3><p>Admins</p></div></div>
+        <div className="stat-card instructors"><div className="stat-icon">🎓</div><div className="stat-content"><h3>{stats.instructors}</h3><p>Teachers</p></div></div>
+        <div className="stat-card students"><div className="stat-icon">📚</div><div className="stat-content"><h3>{stats.students}</h3><p>Students</p></div></div>
       </div>
 
       {/* Controls */}
@@ -264,18 +316,26 @@ const SuperAdminPanel = () => {
           <div className="search-box">
             <input
               type="text"
-              placeholder="🔍 Search users..."
+              placeholder={`🔍 Search by ${searchBy === 'all' ? 'name, email, or ID' : searchBy}...`}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="search-input"
             />
           </div>
+
+          {/* NEW: Search type dropdown */}
+          <div className="search-by-box">
+            <select value={searchBy} onChange={(e) => setSearchBy(e.target.value)} className="filter-select">
+              <option value="all">All</option>
+              <option value="name">Name</option>
+              <option value="email">Email</option>
+              <option value="id">User ID</option>
+            </select>
+          </div>
+
+          {/* Role filter */}
           <div className="filter-box">
-            <select
-              value={filterRole}
-              onChange={(e) => setFilterRole(e.target.value)}
-              className="filter-select"
-            >
+            <select value={filterRole} onChange={(e) => setFilterRole(e.target.value)} className="filter-select">
               <option value="all">All Roles</option>
               {roles.map(role => (
                 <option key={role.value} value={role.value}>{role.label}</option>
@@ -286,31 +346,23 @@ const SuperAdminPanel = () => {
 
         {selectedUsers.length > 0 && (
           <div className="bulk-actions">
-            <button 
-              onClick={() => setShowBulkActions(!showBulkActions)}
-              className="bulk-toggle-button"
-            >
+            <button onClick={() => setShowBulkActions(!showBulkActions)} className="bulk-toggle-button">
               Bulk Actions ({selectedUsers.length})
             </button>
             {showBulkActions && (
               <div className="bulk-actions-panel">
-                <select
+                {/* Colorful bulk dropdown */}
+                <Select
                   value={bulkRole}
-                  onChange={(e) => setBulkRole(e.target.value)}
-                  className="bulk-role-select"
-                >
-                  <option value="">Select Role</option>
-                  {roles.map(role => (
-                    <option key={role.value} value={role.value}>{role.label}</option>
-                  ))}
-                </select>
+                  onChange={setBulkRole}
+                  options={roles}
+                  styles={colourStyles}
+                  placeholder="Select Role"
+                />
                 <button onClick={bulkUpdateRoles} className="apply-bulk-button">
                   Apply to {selectedUsers.length} users
                 </button>
-                <button 
-                  onClick={() => {setSelectedUsers([]); setShowBulkActions(false);}}
-                  className="cancel-bulk-button"
-                >
+                <button onClick={() => { setSelectedUsers([]); setShowBulkActions(false); }} className="cancel-bulk-button">
                   Cancel
                 </button>
               </div>
@@ -324,13 +376,7 @@ const SuperAdminPanel = () => {
         <table className="users-table">
           <thead>
             <tr>
-              <th>
-                <input
-                  type="checkbox"
-                  onChange={selectAllUsers}
-                  checked={selectedUsers.length === filteredUsers.length && filteredUsers.length > 0}
-                />
-              </th>
+              <th><input type="checkbox" onChange={selectAllUsers} checked={selectedUsers.length === filteredUsers.length && filteredUsers.length > 0} /></th>
               <th>User</th>
               <th>Email</th>
               <th>Last Sign In</th>
@@ -341,17 +387,11 @@ const SuperAdminPanel = () => {
           <tbody>
             {filteredUsers.map(user => (
               <tr key={user.id} className={selectedUsers.includes(user.id) ? 'selected' : ''}>
-                <td>
-                  <input
-                    type="checkbox"
-                    checked={selectedUsers.includes(user.id)}
-                    onChange={() => toggleUserSelection(user.id)}
-                  />
-                </td>
+                <td><input type="checkbox" checked={selectedUsers.includes(user.id)} onChange={() => toggleUserSelection(user.id)} /></td>
                 <td>
                   <div className="user-info">
                     <div className="user-avatar">
-                      {user.name ? user.name.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
+                      {(user.full_name || user.email || '?').charAt(0).toUpperCase()}
                     </div>
                     <div className="user-details">
                       <div className="user-name">{user.full_name || 'No Name'}</div>
@@ -367,31 +407,16 @@ const SuperAdminPanel = () => {
                     <div className="email-status unverified">⏳ Pending</div>
                   )}
                 </td>
+                <td>{user.last_sign_in_at ? new Date(user.last_sign_in_at).toLocaleDateString() : 'Never'}</td>
+                <td>{new Date(user.created_at).toLocaleDateString()}</td>
                 <td>
-                  <div 
-                    className="role-badge"
-                    style={{ backgroundColor: getRoleColor(user.role) }}
-                  >
-                    {getRoleLabel(user.role)}
-                  </div>
-                </td>
-                <td>
-                  <div className="created-date">
-                    {new Date(user.created_at).toLocaleDateString()}
-                  </div>
-                </td>
-                <td>
-                  <div className="action-buttons">
-                    <select
-                      value={user.role}
-                      onChange={(e) => updateUserRole(user.id, e.target.value)}
-                      className="role-select"
-                    >
-                      {roles.map(role => (
-                        <option key={role.value} value={role.value}>{role.label}</option>
-                      ))}
-                    </select>
-                  </div>
+                  {/* Colorful role dropdown */}
+                  <Select
+                    value={roles.find(r => r.value === user.role)}
+                    onChange={(selected) => updateUserRole(user.id, selected.value)}
+                    options={roles}
+                    styles={colourStyles}
+                  />
                 </td>
               </tr>
             ))}

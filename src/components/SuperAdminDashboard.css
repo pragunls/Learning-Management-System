@@ -412,3 +412,70 @@
 }
 
 
+/* Search By Dropdown */
+.search-by-box {
+  flex: 0.4;
+}
+
+.search-by-box select {
+  width: 100%;
+  padding: 1rem 1.5rem;
+  border: 1px solid #333;
+  border-radius: 6px;
+  font-size: 1rem;
+  background: #222;
+  color: #eaeaea;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.search-by-box select:hover {
+  background: #292929;
+}
+.search-by-box select:focus {
+  outline: none;
+  border-color: #f06c2c;
+}
+
+/* React Select Dropdown and BUlk Actions*/
+.role-select-container,
+.bulk-actions-panel .react-select__control {
+  background: #222 !important;
+  border: 1px solid #333 !important;
+  border-radius: 6px !important;
+  color: #eaeaea !important;
+}
+
+.react-select__menu {
+  background: #222 !important;
+  border: 1px solid #333 !important;
+  border-radius: 6px !important;
+}
+
+.react-select__option {
+  color: #eaeaea !important;
+  cursor: pointer !important;
+  transition: background 0.15s ease;
+}
+
+.react-select__option--is-focused {
+  background: #2c2c2c !important;
+}
+
+.react-select__option--is-selected {
+  background: #5cb85c !important;
+  color: white !important;
+}
+
+.react-select__single-value {
+  color: #eaeaea !important;
+}
+
+.react-select__indicator-separator {
+  display: none !important;
+}
+
+.users-table .Select__control,
+.bulk-actions-panel .Select__control {
+  min-height: 42px !important;
+}
