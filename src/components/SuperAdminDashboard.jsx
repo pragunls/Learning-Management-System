@@ -9,7 +9,7 @@ const SuperAdminPanel = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [searchBy, setSearchBy] = useState('all'); // 👈 NEW: search by type
+  const [searchBy, setSearchBy] = useState('all');
   const [filterRole, setFilterRole] = useState('all');
   const [selectedUsers, setSelectedUsers] = useState([]);
   const [bulkRole, setBulkRole] = useState(null);
@@ -120,7 +120,7 @@ const SuperAdminPanel = () => {
       </div>
     );
   }
-
+  // Need to fix these
   useEffect(() => {
     fetchUsers();
   }, []);
@@ -285,6 +285,7 @@ const SuperAdminPanel = () => {
     setTimeout(() => document.body.removeChild(notification), 3000);
   };
 
+  // Need to fix this
   const getRoleColor = (role) => roles.find(r => r.value === role)?.color || '#95a5a6';
 
   if (loading) return <div className="admin-panel-loading"><div className="loading-spinner"></div><p>Loading users...</p></div>;
