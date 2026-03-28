@@ -9,15 +9,15 @@ const Dashboard = () => {
 
   if (loading) {
     return <div
-    style={{
-    fontSize: "30px", 
-    color: "white", 
-    display: "flex", 
-    justifyContent: "center", 
-    alignItems: "center", 
-    height: "100vh",
-    paddingBottom: "3rem",
-  }}>Loading...</div>;
+      style={{
+        fontSize: "30px",
+        color: "white",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        height: "100vh",
+        paddingBottom: "3rem",
+      }}>Loading...</div>;
   }
 
   switch (userRole) {

@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate, NavLink } from 'react-router-dom';
 import Select from 'react-select';
 import { useAuth } from '../AuthContext';
 import './SuperAdminDashboard.css';
 
 const SuperAdminPanel = () => {
+  const navigate = useNavigate();
   const { hasAccess } = useAuth();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -128,6 +130,14 @@ const SuperAdminPanel = () => {
   useEffect(() => {
     calculateStats();
   }, [users]);
+
+  const handleLogout = () => {
+    localStorage.removeItem('user_session');
+    localStorage.removeItem('user_role');
+    sessionStorage.removeItem('user_session');
+    sessionStorage.removeItem('user_role');
+    navigate('/');
+  };
 
   const fetchUsers = async () => {
     try {
@@ -300,7 +310,8 @@ const SuperAdminPanel = () => {
           <h1>🛡️ Super Admin Panel</h1>
           <p>Manage user roles and permissions</p>
         </div>
-        <button onClick={fetchUsers} className="refresh-button">🔄 Refresh</button>
+        <button className="refresh-button" onClick={fetchUsers}>🔄 REFRESH</button>
+        <button className="logout-btn1" onClick={handleLogout}>LOG OUT</button>
       </div>
 
       {/* Stats */}

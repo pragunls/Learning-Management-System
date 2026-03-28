@@ -6,7 +6,7 @@ import Courses from './components/Courses';
 import CourseView from './components/CourseView.jsx';
 import { AuthProvider } from './AuthContext';
 import PrivateRoute from './components/PrivateRoute';
-// import QuizPage from './components/QuizPage';
+import QuizPage from './components/QuizPage';
 
 export default function App() {
   return (
@@ -16,7 +16,7 @@ export default function App() {
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
-            {/* <Route path="/quiz" element={<QuizPage />} /> */}
+            <Route path="/quiz" element={<QuizPage />} />
 
             {/* Protected Routes */}
             <Route element={<PrivateRoute />}>

@@ -37,9 +37,11 @@
     color: white;
     border: 1px solid #1a3a69;
     padding: 0.75rem 1.5rem;
+    margin-right: 5rem;
     border-radius: 6px;
     cursor: pointer;
-    font-weight: 600;
+    font-weight: bold;
+    font-size: 0.94rem;
     transition: all 0.2s ease;
 }
 
@@ -48,7 +50,23 @@
     transform: translateY(-2px);
 }
 
-/* Stats Grid */
+.logout-btn1 {
+  color: rgb(255, 89, 89) !important;
+  background-color: black !important;
+  font-weight: bold !important;
+  border: 2px solid rgb(255, 89, 89) !important;
+  border-radius: 6px;
+  padding: 11px 20px !important;
+  font-size: 1rem !important;
+}
+
+.logout-btn1:hover {
+  background-color: red !important;
+  color: rgb(255, 255, 255) !important; 
+  font-weight: bold !important;
+  border: 2px solid rgb(255, 89, 89) !important;
+}
+
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));

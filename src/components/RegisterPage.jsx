@@ -6,8 +6,8 @@ import { useNavigate } from 'react-router-dom';
 const RegisterPage = () => {
 
   useEffect(() => {
-      sessionStorage.removeItem('dashboard_visited');
-    }, []);
+    sessionStorage.removeItem('dashboard_visited');
+  }, []);
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -16,14 +16,14 @@ const RegisterPage = () => {
     rememberMe: false
   });
   const [isExpanded, setIsExpanded] = useState(true);
-  const [loginError, setLoginError] = useState(null); 
+  const [loginError, setLoginError] = useState(null);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   // NEW/UPDATED HELPER: Aggressively clears tokens from storage and calls backend logout
   const clearSessionAndTokens = async () => {
     const sessionString = localStorage.getItem('user_session') || sessionStorage.getItem('user_session');
-    
+
     if (sessionString) {
       try {
         const session = JSON.parse(sessionString);
@@ -34,7 +34,7 @@ const RegisterPage = () => {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'Authorization': `Bearer ${accessToken}` 
+              'Authorization': `Bearer ${accessToken}`
             }
           });
         }
@@ -42,7 +42,7 @@ const RegisterPage = () => {
         console.warn("Server logout failed, proceeding with local clearance:", logoutError.message);
       }
     }
-    
+
     // 2. Clear storage keys locally (Final guarantee)
     localStorage.removeItem('user_session');
     localStorage.removeItem('user_role');
@@ -63,7 +63,7 @@ const RegisterPage = () => {
     setLoading(true);
     setLoginError(null);
 
-    await clearSessionAndTokens(); 
+    await clearSessionAndTokens();
 
     const loginData = {
       fullName: formData.fullName,
@@ -96,8 +96,8 @@ const RegisterPage = () => {
 
       // 2. Handle success or confirmation requirement
       if (data.requiresConfirmation) {
-          setLoginError(data.message);
-          return;
+        setLoginError(data.message);
+        return;
       }
 
       // 3. CACHING JWT and Role
@@ -107,7 +107,7 @@ const RegisterPage = () => {
 
         const resolvedRole =
           (data.user && (data.user.role || data.user.app_metadata?.role || data.user.user_metadata?.role))
-            || 'student';
+          || 'student';
         storage.setItem('user_role', resolvedRole);
       }
 
@@ -127,7 +127,7 @@ const RegisterPage = () => {
   };
 
   const handleLoginClick = () => {
-    navigate('/login'); 
+    navigate('/login');
   };
 
   return (
@@ -138,8 +138,8 @@ const RegisterPage = () => {
           <img src="/images/seer_logo.png" alt="Seer Logo" className="logo-image" />
         </div>
         <nav className="nav">
-          <button 
-            className="nav-btn register-btn" 
+          <button
+            className="nav-btn register-btn"
             onClick={handleLoginClick}
           >
             LOGIN
@@ -154,9 +154,9 @@ const RegisterPage = () => {
           <p className="login-subtitle1">Create your account </p>
 
           <div className="login-form-container">
-            <div 
-              // className={`login-section-header ${isExpanded ? 'expanded' : ''}`}
-              // onClick={() => setIsExpanded(!isExpanded)}
+            <div
+            // className={`login-section-header ${isExpanded ? 'expanded' : ''}`}
+            // onClick={() => setIsExpanded(!isExpanded)}
             >
               {/* <div className="section-icon">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -174,7 +174,7 @@ const RegisterPage = () => {
             {/* Login Form */}
             {isExpanded && (
               <form className="login-form" onSubmit={handleSubmit}>
-                
+
                 {/* Display Error Message */}
                 {loginError && <p className="error-message">{loginError}</p>}
 
@@ -189,7 +189,7 @@ const RegisterPage = () => {
                     required
                   />
                 </div>
-                
+
                 <div className="form-group">
                   <label htmlFor="emailOrUsername">Email</label>
                   <input
@@ -239,14 +239,14 @@ const RegisterPage = () => {
             {/* Google Login */}
             <button className="google-login-btn" onClick={handleGoogleLogin}>
               <svg className="google-icon" width="18" height="18" viewBox="0 0 18 18">
-                <path fill="#4285F4" d="M17.64 9.205c0-.639-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/>
-                <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/>
-                <path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/>
-                <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.582C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/>
+                <path fill="#4285F4" d="M17.64 9.205c0-.639-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" />
+                <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z" />
+                <path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" />
+                <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.582C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" />
               </svg>
               Continue with Google Account
               <svg className="arrow-icon" width="12" height="12" viewBox="0 0 12 12" fill="none">
-                <path d="M4.5 3L7.5 6L4.5 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M4.5 3L7.5 6L4.5 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
           </div>

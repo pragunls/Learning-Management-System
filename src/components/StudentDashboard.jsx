@@ -25,7 +25,7 @@ const StudentDashboard = () => {
     localStorage.removeItem('user_role');
     sessionStorage.removeItem('user_session');
     sessionStorage.removeItem('user_role');
-    navigate('/'); 
+    navigate('/');
   };
 
   return (
@@ -35,31 +35,29 @@ const StudentDashboard = () => {
           <img src="/images/seer_logo.png" alt="Seer Logo" className="logo-image" />
         </div>
         <nav className="dashboard-nav">
-          <NavLink to="/dashboard" className={({isActive}) => isActive ? "active" : ""}>DASHBOARD</NavLink>
-          <NavLink to="/settings" style={{textDecoration:'none'}}>SETTINGS</NavLink>
-          <NavLink to="/profile" style={{textDecoration:'none'}}>PROFILE</NavLink>
-          <button className="logout-btn" onClick={handleLogout}>
-            LOG OUT
-          </button>
+          <NavLink to="/dashboard" className={({ isActive }) => isActive ? "active" : ""}>DASHBOARD</NavLink>
+          <NavLink to="/settings" style={{ textDecoration: 'none' }}>SETTINGS</NavLink>
+          <NavLink to="/profile" style={{ textDecoration: 'none' }}>PROFILE</NavLink>
+          <button className="logout-btn" onClick={handleLogout}>LOG OUT</button>
         </nav>
       </header>
       <div className="dashboard-content">
         <aside className="sidebar">
           <ul>
             <li className="sidebar-li">
-                <NavLink to="/dashboard" className={({isActive}) => isActive ? "sidebar-active" : ""}>Dashboard</NavLink>
+              <NavLink to="/dashboard" className={({ isActive }) => isActive ? "sidebar-active" : ""}>Dashboard</NavLink>
             </li>
             <li className="sidebar-li">
-                <NavLink to="/courses" style={{textDecoration:'none'}}>My Courses</NavLink>
+              <NavLink to="/courses" style={{ textDecoration: 'none' }}>My Courses</NavLink>
             </li>
             <li className="sidebar-li">
-                <NavLink to="/grades" style={{textDecoration:'none'}}>Grades</NavLink>
+              <NavLink to="/grades" style={{ textDecoration: 'none' }}>Grades</NavLink>
             </li>
             <li className="sidebar-li">
-                <NavLink to="/assignments" style={{textDecoration:'none'}}>Assignments</NavLink>
+              <NavLink to="/assignments" style={{ textDecoration: 'none' }}>Assignments</NavLink>
             </li>
             <li className="sidebar-li">
-                <NavLink to="/notifications" style={{textDecoration:'none'}}>Notifications</NavLink>
+              <NavLink to="/notifications" style={{ textDecoration: 'none' }}>Notifications</NavLink>
             </li>
           </ul>
         </aside>
