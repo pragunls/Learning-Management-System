@@ -1,8 +1,8 @@
-# SeerBharat LMS
+#Learning Management System
 
 A full-stack Learning Management System built with React 19, Vite, Express 5, and Supabase. It supports students, teachers, and super-admins with server-verified JWT authentication, 3-tier RBAC, multi-video courses, and a 65+ API test suite.
 
-## Features
+Features
 
 - **JWT Auth & Protected Routing:** Sign up, login, and session persistence with server-side JWT token verification via Supabase (`LoginPage`, `RegisterPage`, `PrivateRoute`).
 - **3-Tier RBAC (`student`, `teacher`, `superadmin`):** Enforced on the frontend via React Context (`AuthContext` / `hasAccess`) and on the backend via an Express middleware chain (`protect` + `checkRole`).
@@ -14,13 +14,13 @@ A full-stack Learning Management System built with React 19, Vite, Express 5, an
 - **Quiz Page:** Dedicated quiz interface available at `/quiz`.
 - **65+ API Tests (Jest + Supertest):** Comprehensive API test suite covering authentication, authorization, validation, CRUD operations, and edge cases (see [`TEST_SUMMARY.md`](./TEST_SUMMARY.md)).
 
-## Tech Stack
+#Tech Stack
 
 - **Frontend:** React 19, React Router 7, Vite 6, `react-select`
 - **Backend:** Node.js, Express 5, `@supabase/supabase-js`, `dotenv`, `cors`
 - **Testing & Tooling:** Jest, Supertest, ESLint 9, `concurrently`
 
-## Project Structure
+ Project Structure
 
 ```text
 ├── public/
@@ -47,20 +47,20 @@ A full-stack Learning Management System built with React 19, Vite, Express 5, an
 └── TEST_SUMMARY.md
 ```
 
-## Getting Started
+Getting Started
 
-### Prerequisites
+Prerequisites
 
 - Node.js (v18+ recommended)
 - A Supabase project with `profile`, `courses`, and `user_courses` tables configured
 
-### Installation
+Installation
 
 ```bash
 npm install
 ```
 
-### Environment Variables
+Environment Variables
 
 Create a `.env` file in the project root:
 
@@ -72,7 +72,7 @@ PORT=3000
 
 > `PORT` is optional and defaults to `3000`. Vite proxies `/api` requests to `http://localhost:3000` during development.
 
-### Running the Application
+Running the Application
 
 Run both the Vite frontend and Express backend concurrently:
 
@@ -87,7 +87,7 @@ npm run start-frontend
 npm run start-backend
 ```
 
-## Available Scripts
+Available Scripts
 
 | Command | Description |
 | --- | --- |
@@ -101,7 +101,7 @@ npm run start-backend
 | `npm run test:watch` | Run Jest in watch mode |
 | `npm run test:coverage` | Run Jest with coverage reporting |
 
-## API Endpoints
+API Endpoints
 
 - **Auth (`/api/auth`):**
   - `POST /api/auth/login` — Sign in a user
@@ -118,6 +118,6 @@ npm run start-backend
   - `GET /api/users/:user_id` — Get user by ID
   - `PUT /api/users/:user_id/role` — Update a user's role (`superadmin`)
 
-## Author
+Author
 
-**LS Pragun**
+LS Pragun
